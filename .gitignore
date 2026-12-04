@@ -6,3 +6,8 @@ capturas/
 .env.*
 .DS_Store
 .taste-skill/
+
+# Videos: dependencias, grabaciones en bruto y renders intermedios
+videos/node_modules/
+videos/public/material/
+videos/out/

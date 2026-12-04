@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opción 2 · color sólido, claro y oscuro · Digital Factory</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, "Segoe UI", sans-serif; background: #e9e9e6; color: #1a1a1a; }
+  .intro { max-width: 900px; padding: 40px 48px 8px; }
+  .intro h1 { margin: 0 0 8px; font-size: 32px; }
+  .intro p { margin: 0 0 8px; color: #555; }
+  .controles { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 48px; background: #e9e9e6ee; backdrop-filter: blur(6px); border-bottom: 1px solid #d6d6d2; }
+  .controles a, .controles button { background: #fff; border: 1px solid #ccc; border-radius: 999px; padding: 6px 14px; color: #1a1a1a; text-decoration: none; font: inherit; font-size: 14px; cursor: pointer; }
+  .controles button[aria-pressed="true"] { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .controles .sep { width: 1px; height: 24px; background: #ccc; margin: 0 6px; }
+  .opcion { padding: 40px 48px; }
+  .opcion > h2 { margin: 0; font-size: 24px; }
+  .opcion > p { margin: 4px 0 16px; color: #555; max-width: 820px; }
+  .muestras { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+  .muestra { width: 150px; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid #d6d6d2; font-size: 13px; }
+  .muestra i { display: block; height: 56px; }
+  .muestra div { padding: 8px 10px; }
+  .muestra b { display: block; font-size: 13px; }
+  .muestra code { color: #666; }
+
+  /* Colores por modo. Solo color sólido: ningún degradado. */
+  .opcion {
+    --fondo: #FAFAFA; --superficie: #FFFFFF; --texto: #0A0A0A; --suave: #5E5E5E; --borde: #EAEAEA; --borde-fuerte: #CFCFCF;
+    --acento: #D93A0B; --boton-texto: #FFFFFF; --ok: #D93A0B;
+    --terminal: #0A0A0A; --terminal-borde: #222; --chip: #FFF1E8; --chip-texto: #A62C08;
+    --mult: 1;
+  }
+  body.oscuro .opcion {
+    --fondo: #0A0A0A; --superficie: #141414; --texto: #F5F5F5; --suave: #A3A3A3; --borde: #262626; --borde-fuerte: #3A3A3A;
+    --acento: #FF5A1F; --boton-texto: #0A0A0A; --ok: #FF8A3D;
+    --terminal: #111111; --terminal-borde: #2A2A2A; --chip: #2A1608; --chip-texto: #FFB070;
+    --mult: 1.25;
+  }
+
+  .pagina { max-width: 1240px; border-radius: 14px; overflow: hidden; background: var(--fondo); color: var(--texto); border: 1px solid #ccc; }
+  .nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 40px; border-bottom: 1px solid var(--borde); }
+  .nav b { font-size: 18px; letter-spacing: -.01em; }
+  .nav b span { color: var(--acento); }
+  .nav nav { display: flex; gap: 28px; color: var(--suave); font-size: 15px; }
+  .boton { display: inline-flex; align-items: center; gap: 10px; background: var(--acento); color: var(--boton-texto); border-radius: 8px; padding: 12px 20px; font-weight: 600; font-size: 15px; text-decoration: none; }
+  .boton.sec { background: transparent; color: var(--texto); border: 1px solid var(--borde-fuerte); }
+  .hero { position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; padding: 72px 40px 64px; align-items: center; }
+  .etiqueta { font: 12px/1 ui-monospace, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--suave); }
+  .hero h3 { font-size: 52px; line-height: 1.04; letter-spacing: -.025em; margin: 14px 0 16px; font-weight: 650; }
+  .hero h3 em { font-style: normal; color: var(--acento); }
+  .hero p { font-size: 18px; color: var(--suave); margin: 0 0 28px; max-width: 480px; }
+  .hero .acciones { display: flex; gap: 12px; }
+  .terminal { background: var(--terminal); color: #E6E6E6; border-radius: 12px; padding: 18px 20px 22px; font: 14px/1.7 ui-monospace, Consolas, monospace; border: 1px solid var(--terminal-borde); box-shadow: 0 24px 48px -24px rgba(0,0,0,.35); }
+  .terminal .barra { display: flex; gap: 6px; margin-bottom: 14px; }
+  .terminal .barra i { width: 10px; height: 10px; border-radius: 50%; background: #3a3a3a; }
+  .terminal .ok { color: #FF8A3D; }
+  .terminal .gris { color: #8a8a8a; }
+  .difu { position: absolute; border-radius: 50%; filter: blur(var(--blur, 90px)); z-index: -1; pointer-events: none; opacity: calc(var(--op, 0) * var(--mult)); }
+  .difu.a { width: 460px; height: 460px; right: 4%; top: -12%; background: #FF6A00; }
+  .difu.b { width: 380px; height: 380px; right: 26%; bottom: -30%; background: #E5180B; }
+  .difu.c { width: 300px; height: 300px; left: -6%; top: 10%; background: #FFC400; opacity: calc(var(--op-c, 0) * var(--mult)); }
+  .servicios { padding: 56px 40px; }
+  .servicios h4 { font-size: 30px; letter-spacing: -.02em; margin: 8px 0 24px; }
+  .bento { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; }
+  .tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: 12px; padding: 22px; min-height: 150px; }
+  .tarjeta b { display: block; font-size: 17px; margin-bottom: 6px; }
+  .tarjeta span { color: var(--suave); font-size: 15px; }
+  .tarjeta .punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--acento); margin-right: 8px; }
+  .tarjeta .chip { display: inline-block; margin-top: 14px; font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--chip); color: var(--chip-texto); }
+  @media (max-width: 900px) { .hero, .bento { grid-template-columns: 1fr; } .nav nav { display: none; } .opcion, .intro, .controles { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Opción 2 en color sólido, claro y oscuro</h1>
+  <p>Sin degradados: cada color es plano. Las tres variantes solo cambian cuánto difuminado de color hay detrás de la portada. Con el interruptor ves todas en modo claro o en modo oscuro.</p>
+  <p>Todas cumplen el contraste mínimo de lectura (WCAG AA). En oscuro el rojo-naranja se aclara un poco (#FF5A1F) para que se lea bien sobre negro.</p>
+</div>
+<div class="controles">
+  <button id="claro" aria-pressed="true">Modo claro</button>
+  <button id="oscuro" aria-pressed="false">Modo oscuro</button>
+  <span class="sep"></span>
+  <span id="indice" style="display:contents"></span>
+</div>
+<div id="opciones"></div>
+<script>
+const muestrasClaro = [["Fondo", "#FAFAFA"], ["Texto", "#0A0A0A"], ["Texto suave", "#5E5E5E"], ["Acento (botón, titular)", "#D93A0B"], ["Naranja (difuminado)", "#FF6A00"], ["Amarillo (difuminado)", "#FFC400"]];
+const muestrasOscuro = [["Fondo", "#0A0A0A"], ["Tarjetas", "#141414"], ["Texto", "#F5F5F5"], ["Acento (botón, titular)", "#FF5A1F"], ["Naranja (difuminado)", "#FF6A00"], ["Amarillo (difuminado)", "#FFC400"]];
+const opciones = [
+  { id: "solido", nombre: "2A · Solo color sólido", estilo: "",
+    desc: "Ningún difuminado. Fondo liso, negro o blanco, y un solo rojo-naranja plano en botones, titular y detalles. Lo más limpio, como Vercel." },
+  { id: "suave", nombre: "2B · Sólido + difuminado suave", estilo: "--op:.22;--blur:100px",
+    desc: "Igual que la 2A, con un resplandor naranja y rojo muy tenue detrás del visual de la derecha. Da calidez sin perder limpieza." },
+  { id: "marcado", nombre: "2C · Sólido + difuminado marcado", estilo: "--op:.38;--op-c:.28;--blur:90px",
+    desc: "El difuminado se nota más y suma un toque de amarillo al otro lado del titular. Más cálido y con más presencia de tu combinación." },
+];
+const pagina = `
+  <div class="pagina">
+    <div class="nav"><b>Digital<span>Factory</span></b><nav><span>Servicios</span><span>Proyectos</span><span>Cómo trabajo</span><span>Contacto</span></nav><a class="boton" href="#">Escribir por WhatsApp</a></div>
+    <section class="hero">
+      <i class="difu a"></i><i class="difu b"></i><i class="difu c"></i>
+      <div>
+        <div class="etiqueta">Software e infraestructura · Colombia</div>
+        <h3>Su sistema, su red y su servidor. <em>Un solo responsable.</em></h3>
+        <p>Desarrollo a la medida, bots de WhatsApp, servidores, redes, escritorios remotos y puntos POS para empresas con oficina.</p>
+        <div class="acciones"><a class="boton" href="#">Escribir por WhatsApp</a><a class="boton sec" href="#">Ver proyectos</a></div>
+      </div>
+      <div class="terminal">
+        <div class="barra"><i></i><i></i><i></i></div>
+        <div class="gris">$ diagnostico --oficina</div>
+        <div><span class="ok">✓</span> Servidor SQL Server en línea</div>
+        <div><span class="ok">✓</span> Copia de seguridad: hoy 02:00</div>
+        <div><span class="ok">✓</span> 3 sedes conectadas por escritorio remoto</div>
+        <div><span class="ok">✓</span> Bot de pedidos respondiendo</div>
+        <div class="gris">_</div>
+      </div>
+    </section>
+    <section class="servicios">
+      <div class="etiqueta">Servicios</div>
+      <h4>Lo que se le resuelve a su empresa</h4>
+      <div class="bento">
+        <div class="tarjeta"><b><span class="punto"></span>Software a la medida</b><span>Aplicaciones web, móviles y de escritorio. Mantenimiento de Visual FoxPro.</span><br><span class="chip">En producción</span></div>
+        <div class="tarjeta"><b>Bots de WhatsApp</b><span>Pedidos, citas y clientes en un CRM.</span></div>
+        <div class="tarjeta"><b>Servidores</b><span>Windows Server, SQL Server y copias automáticas.</span></div>
+      </div>
+    </section>
+  </div>`;
+const cont = document.getElementById("opciones");
+const indice = document.getElementById("indice");
+const pintarMuestras = (lista) => lista.map(([n, c]) => `<div class="muestra"><i style="background:${c}"></i><div><b>${n}</b><code>${c}</code></div></div>`).join("");
+for (const o of opciones) {
+  indice.insertAdjacentHTML("beforeend", `<a href="#${o.id}">${o.nombre}</a>`);
+  cont.insertAdjacentHTML("beforeend", `
+    <section class="opcion" id="${o.id}" style="${o.estilo}">
+      <h2>${o.nombre}</h2><p>${o.desc}</p>
+      <div class="muestras">${pintarMuestras(muestrasClaro)}</div>
+      ${pagina}
+    </section>`);
+}
+const modo = (oscuro) => {
+  document.body.classList.toggle("oscuro", oscuro);
+  document.getElementById("claro").setAttribute("aria-pressed", String(!oscuro));
+  document.getElementById("oscuro").setAttribute("aria-pressed", String(oscuro));
+  document.querySelectorAll(".muestras").forEach((m) => (m.innerHTML = pintarMuestras(oscuro ? muestrasOscuro : muestrasClaro)));
+};
+document.getElementById("claro").addEventListener("click", () => modo(false));
+document.getElementById("oscuro").addEventListener("click", () => modo(true));
+</script>
+</body>
+</html>

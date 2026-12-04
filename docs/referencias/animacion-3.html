@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animación · portada interactiva · Digital Factory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 "IBM Plex Sans", system-ui, sans-serif; background: #050505; color: #F5F5F5; }
+  svg { display: block; }
+  .intro { max-width: 920px; padding: 40px 48px 8px; }
+  .intro h1 { margin: 0 0 8px; font-size: 34px; font-weight: 600; letter-spacing: -.025em; }
+  .intro p { margin: 0 0 8px; color: #A3A3A3; }
+  .seccion { padding: 32px 48px 8px; }
+  .seccion > h2 { margin: 0 0 4px; font-size: 24px; font-weight: 600; letter-spacing: -.02em; display: flex; gap: 12px; align-items: baseline; }
+  .seccion > h2 span { font-family: "IBM Plex Mono", monospace; color: #FF5A1F; font-size: 13px; letter-spacing: .12em; }
+  .seccion > p { margin: 0 0 18px; color: #A3A3A3; max-width: 860px; }
+  .rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .panel { background: #0A0A0A; border: 1px solid #222; border-radius: 14px; padding: 18px 20px 20px; }
+  .panel h3 { margin: 0; font-size: 17px; font-weight: 600; }
+  .panel p { margin: 4px 0 0; color: #A3A3A3; font-size: 14px; }
+  .escenario { height: 380px; border-radius: 10px; background: #0A0A0A; border: 1px solid #1a1a1a; position: relative; overflow: hidden; margin-bottom: 14px; touch-action: none; user-select: none; }
+  .escenario svg.cubo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+  .pista { z-index: 2; }
+  .brillo { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; width: 260px; height: 220px; left: calc(50% - 130px); top: calc(50% - 110px); }
+  .pista { position: absolute; left: 14px; bottom: 12px; font: 500 11px "IBM Plex Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #8a8a8a; pointer-events: none; }
+  .pista b { color: #FF5A1F; font-weight: 500; }
+  .pieza { cursor: grab; } .arrastrando .pieza { cursor: grabbing; }
+  .d .escenario { cursor: pointer; }
+
+  /* Lo elegido: entrada escalonada con desenfoque medio + tarjetas C4 + C7 */
+  .servicios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .tarjeta { background: #141414; border: 1px solid #262626; border-radius: 12px; padding: 20px; height: 220px; position: relative; overflow: hidden; --x: 50%; --y: 50%; }
+  .tarjeta > * { position: relative; z-index: 1; }
+  .tarjeta::before { content: ""; position: absolute; inset: 0; z-index: 0; background: radial-gradient(260px circle at var(--x) var(--y), #FF5A1F26, transparent 60%); opacity: 0; transition: opacity .3s; }
+  .tarjeta::after { content: ""; position: absolute; inset: 0; border-radius: 12px; padding: 1px; z-index: 0; background: radial-gradient(180px circle at var(--x) var(--y), #FF5A1F, transparent 70%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; transition: opacity .3s; }
+  .tarjeta:hover::before, .tarjeta:hover::after { opacity: 1; }
+  .tarjeta .cuerpo { transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
+  .tarjeta h4 { margin: 12px 0 4px; font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
+  .tarjeta p { margin: 0; color: #A3A3A3; font-size: 14px; }
+  .tarjeta ul { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; opacity: 0; transition: opacity .3s; }
+  .tarjeta li { font: 11px "IBM Plex Mono", monospace; color: #A3A3A3; border: 1px solid #333; border-radius: 6px; padding: 2px 8px; }
+  .tarjeta .icono { transition: opacity .25s; }
+  .tarjeta:hover .cuerpo { transform: translateY(-58px); }
+  .tarjeta:hover ul { opacity: 1; transition-delay: .12s; }
+  .tarjeta:hover .icono { opacity: 0; }
+  .visto .tarjeta { animation: enfoque 1s cubic-bezier(.22, 1, .36, 1) both; }
+  .visto .tarjeta:nth-child(2) { animation-delay: .12s; } .visto .tarjeta:nth-child(3) { animation-delay: .24s; }
+  @keyframes enfoque { from { opacity: 0; filter: blur(6px); transform: translateY(14px); } }
+  .repetir { font: 500 12px "IBM Plex Mono", monospace; letter-spacing: .04em; text-transform: uppercase; background: #0A0A0A; color: #F5F5F5; border: 1px solid #333; border-radius: 8px; padding: 6px 12px; cursor: pointer; margin-bottom: 12px; }
+  .repetir:hover { border-color: #FF5A1F; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  @media (max-width: 1000px) {
+    .rejilla, .servicios { grid-template-columns: 1fr; }
+    .seccion, .intro { padding-left: 16px; padding-right: 16px; }
+    .escenario { height: 320px; }
+  }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>La portada que responde</h1>
+  <p>El mismo cubo que se arma, pero ahora el visitante participa. En reposo, la pieza flota suavemente sobre el hueco (ya no es un video en bucle); lo que pase después depende de la opción. Pruébalas con el mouse, y en el celular con el dedo.</p>
+</div>
+
+<section class="seccion">
+  <h2><span>A</span>Cuatro formas de interactuar con el cubo</h2>
+  <p>Elige una (o combina dos).</p>
+  <div class="rejilla">
+    <div class="panel a"><div class="escenario" data-modo="sigue"><div class="brillo"></div><span class="pista">Mueve el mouse por aquí</span></div>
+      <h3>A1·a · La pieza sigue al mouse</h3><p>La pieza flotante y el resplandor se mueven hacia el cursor con un efecto de profundidad; el cubo se mueve un poco al revés. Sutil y siempre vivo. En el celular solo flota.</p></div>
+    <div class="panel b"><div class="escenario" data-modo="arrastra"><div class="brillo"></div><span class="pista"><b>Arrastra</b> la pieza al hueco</span></div>
+      <h3>A1·b · Tú armas el cubo</h3><p>La pieza se puede agarrar y soltar en el hueco; si queda cerca, se imanta y encaja con un destello. Haz clic en ella para sacarla otra vez. El más memorable, y funciona igual con el dedo.</p></div>
+    <div class="panel c"><div class="escenario" data-modo="acerca"><div class="brillo"></div><span class="pista">Acerca el mouse al cubo</span></div>
+      <h3>A1·c · Se arma cuando te acercas</h3><p>Mientras más cerca está el cursor del cubo, más baja la pieza; al tocarlo, encaja. Al alejarte, sale de nuevo. Se siente como un imán.</p></div>
+    <div class="panel d"><div class="escenario" data-modo="clic"><div class="brillo"></div><span class="pista"><b>Haz clic</b> en el cubo</span></div>
+      <h3>A1·d · Clic para fabricar</h3><p>Al hacer clic (o tocar), la pieza cae con rebote y saltan chispas en los colores de la marca. Otro clic la saca. Directo y funciona igual en el celular.</p></div>
+  </div>
+</section>
+
+<section class="seccion" style="padding-bottom:56px">
+  <h2><span>B+C</span>Lo que ya elegiste, junto</h2>
+  <p>Entrada escalonada con <b>desenfoque medio</b> y tarjetas con <b>luz que sigue el mouse + muestra lo que incluye</b>. Así se vería la sección de servicios.</p>
+  <button class="repetir" id="repetir">Repetir entrada</button>
+  <div class="servicios" id="servicios"></div>
+</section>
+
+<script>
+const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const iso = (u) => (x, y, z) => [((x - y) * 0.866 * u).toFixed(1), ((x + y) * 0.5 * u - z * u).toFixed(1)];
+const pol = (P, pts, c, extra = "") => `<polygon points="${pts.map((p) => P(...p).join(",")).join(" ")}" fill="${c}"${extra}/>`;
+const C = { top: "#F5F5F5", izq: "#C4C4C4", der: "#8F8F8F", rojo: "#C8160A", naranja: "#FF8A00", piso: "#1A1A1A" };
+const cuboHueco = (P) => pol(P, [[0, 0, 2], [2, 0, 2], [2, 1, 2], [1, 1, 2], [1, 2, 2], [0, 2, 2]], C.top) + pol(P, [[2, 0, 0], [2, 2, 0], [2, 2, 1], [2, 1, 1], [2, 1, 2], [2, 0, 2]], C.der)
+  + pol(P, [[0, 2, 0], [2, 2, 0], [2, 2, 1], [1, 2, 1], [1, 2, 2], [0, 2, 2]], C.izq) + pol(P, [[1, 1, 1], [1, 2, 1], [1, 2, 2], [1, 1, 2]], C.rojo, ' class="hueco"')
+  + pol(P, [[1, 1, 1], [2, 1, 1], [2, 1, 2], [1, 1, 2]], C.naranja, ' class="hueco"') + pol(P, [[1, 1, 1], [2, 1, 1], [2, 2, 1], [1, 2, 1]], C.piso);
+const cara = (P, pts, c) => pol(P, pts, c, ` stroke="${c}" stroke-width="2" stroke-linejoin="round"`);
+const pieza = (P) => cara(P, [[1, 1, 2], [2, 1, 2], [2, 2, 2], [1, 2, 2]], C.top) + cara(P, [[2, 1, 1], [2, 2, 1], [2, 2, 2], [2, 1, 2]], C.der) + cara(P, [[1, 2, 1], [2, 2, 1], [2, 2, 2], [1, 2, 2]], C.izq);
+
+// Resorte simple: x persigue al objetivo con un poco de rebote.
+const resorte = (rigidez = .12, freno = .74) => ({ x: 0, v: 0, paso(meta) { this.v = (this.v + (meta - this.x) * rigidez) * freno; this.x += this.v; return this.x; } });
+const ALTO = -120; // altura de reposo de la pieza sobre el hueco
+
+document.querySelectorAll(".escenario").forEach((esc) => {
+  const modo = esc.dataset.modo, P = iso(60);
+  esc.insertAdjacentHTML("afterbegin", `<svg class="cubo" viewBox="-200 -230 400 400" preserveAspectRatio="xMidYMid meet">
+    <g class="base">${cuboHueco(P)}</g><g class="chispas"></g><g class="pieza">${pieza(P)}</g></svg>`);
+  const svg = esc.querySelector("svg"), base = svg.querySelector(".base"), gp = svg.querySelector(".pieza"), chispas = svg.querySelector(".chispas"), brillo = esc.querySelector(".brillo");
+  const px = resorte(), py = resorte(), bx = resorte(.08, .8), by = resorte(.08, .8), luz = resorte(.1, .7);
+  py.x = ALTO;
+  let raton = null, encajada = false, agarre = null, destello = 0;
+  const aSvg = (e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+  const encajar = (si) => {
+    if (si === encajada) return; encajada = si;
+    if (si) { destello = 1; if (modo === "clic" || modo === "arrastra") soltarChispas(); }
+  };
+  function soltarChispas() {
+    const colores = ["#FF5A1F", "#FF8A00", "#C8160A", "#F5F5F5"];
+    for (let i = 0; i < 16; i++) {
+      const a = Math.PI * 2 * i / 16 + Math.random() * .3, d = 70 + Math.random() * 60, r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      r.setAttribute("width", 6); r.setAttribute("height", 6); r.setAttribute("fill", colores[i % 4]); r.setAttribute("x", -3); r.setAttribute("y", -63);
+      chispas.appendChild(r);
+      r.animate([{ transform: "translate(0,0) rotate(0)", opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 20}px) rotate(${Math.random() * 180}deg)`, opacity: 0 }],
+        { duration: 700 + Math.random() * 300, easing: "cubic-bezier(.22,1,.36,1)" }).onfinish = () => r.remove();
+    }
+  }
+  esc.addEventListener("pointermove", (e) => {
+    raton = aSvg(e);
+    if (agarre) { px.x = raton.x - agarre.x; py.x = raton.y - agarre.y; px.v = py.v = 0; }
+  });
+  esc.addEventListener("pointerleave", () => { raton = null; });
+  if (modo === "arrastra") {
+    gp.addEventListener("pointerdown", (e) => {
+      const p = aSvg(e);
+      if (encajada) { encajar(false); return; }       // clic sobre la pieza encajada: la saca
+      agarre = { x: p.x - px.x, y: p.y - py.x }; esc.classList.add("arrastrando"); esc.setPointerCapture(e.pointerId);
+    });
+    esc.addEventListener("pointerup", () => {
+      if (!agarre) return; agarre = null; esc.classList.remove("arrastrando");
+      if (Math.hypot(px.x, py.x) < 55) encajar(true);   // cerca del hueco: se imanta
+    });
+  }
+  if (modo === "clic") esc.addEventListener("click", () => encajar(!encajada));
+
+  (function cuadro(t) {
+    const flota = quieto ? 0 : Math.sin(t / 700) * 6;
+    let mx = 0, my = ALTO + flota;
+    if (modo === "sigue" && raton) { mx = raton.x * .18; my = ALTO + flota + (raton.y + 30) * .12; bx.paso(-raton.x * .04); by.paso(-raton.y * .04); }
+    else { bx.paso(0); by.paso(0); }
+    if (modo === "acerca") {
+      const d = raton ? Math.hypot(raton.x, raton.y + 30) : 999, cerca = Math.min(1, Math.max(0, 1 - (d - 90) / 170));
+      if (cerca > .96) encajar(true); else if (cerca < .7) encajar(false);
+      my = encajada ? 0 : (ALTO + flota) * (1 - cerca * .85);
+    }
+    if (encajada) { mx = 0; my = 0; }
+    if (!agarre) { px.paso(mx); py.paso(my); }
+    destello *= .94;
+    const enc = luz.paso(encajada ? 1 : 0);
+    gp.setAttribute("transform", `translate(${px.x.toFixed(2)},${py.x.toFixed(2)})`);
+    base.setAttribute("transform", `translate(${bx.x.toFixed(2)},${by.x.toFixed(2)})`);
+    brillo.style.background = destello > .05 ? "#FF8A00" : "#FF6A00";
+    brillo.style.opacity = (.16 + enc * .12 + destello * .35).toFixed(3);
+    brillo.style.transform = modo === "sigue" && raton ? `translate(${raton.x * .5}px,${raton.y * .5}px)` : "none";
+    requestAnimationFrame(cuadro);
+  })(0);
+});
+
+// Lo elegido: servicios
+{
+  const P = iso(13);
+  const icono = `<svg class="icono" viewBox="-28 -30 56 60" height="44">${cuboHueco(P)}</svg>`;
+  const servicios = [
+    ["Desarrollo de software a la medida", "Sistemas hechos para la forma en que trabaja la empresa: inventario, órdenes de trabajo, facturación, reportes.", ["Aplicaciones web", "Apps móviles", "Escritorio (Windows)", "Visual FoxPro"]],
+    ["Bots de WhatsApp", "El negocio responde, toma pedidos y agenda citas solo, a cualquier hora.", ["Pedidos y catálogo", "Citas y recordatorios", "Clientes en un CRM"]],
+    ["Instalación de servidores", "Servidores para la oficina, configurados y con copias de seguridad.", ["Windows Server y SQL Server", "Copias automáticas", "Monitoreo y soporte"]],
+  ];
+  const cont = document.getElementById("servicios");
+  cont.innerHTML = servicios.map(([t, d, inc]) => `<div class="tarjeta"><div class="cuerpo">${icono}<h4>${t}</h4><p>${d}</p><ul>${inc.map((i) => `<li>${i}</li>`).join("")}</ul></div></div>`).join("");
+  cont.querySelectorAll(".tarjeta").forEach((el) => el.addEventListener("pointermove", (e) => {
+    const r = el.getBoundingClientRect(); el.style.setProperty("--x", `${e.clientX - r.left}px`); el.style.setProperty("--y", `${e.clientY - r.top}px`);
+  }));
+  const activar = () => { cont.classList.remove("visto"); void cont.offsetWidth; cont.classList.add("visto"); };
+  new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { activar(); o.disconnect(); } }), { threshold: .4 }).observe(cont);
+  document.getElementById("repetir").addEventListener("click", activar);
+}
+</script>
+</body>
+</html>

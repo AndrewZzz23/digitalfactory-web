@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paletas de color · Digital Factory</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, "Segoe UI", sans-serif; background: #e9e9e6; color: #1a1a1a; }
+  .intro { max-width: 900px; padding: 40px 48px 8px; }
+  .intro h1 { margin: 0 0 8px; font-size: 32px; }
+  .intro p { margin: 0 0 8px; color: #555; }
+  .opcion { padding: 40px 48px; }
+  .opcion > h2 { margin: 0; font-size: 24px; }
+  .opcion > p { margin: 4px 0 16px; color: #555; max-width: 820px; }
+  .muestras { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+  .muestra { width: 150px; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid #d6d6d2; font-size: 13px; }
+  .muestra i { display: block; height: 56px; }
+  .muestra div { padding: 8px 10px; }
+  .muestra b { display: block; font-size: 13px; }
+  .muestra code { color: #666; }
+
+  /* Página de prueba: usa solo las variables de cada paleta. */
+  .pagina { max-width: 1240px; border-radius: 14px; overflow: hidden; background: var(--fondo); color: var(--texto); border: 1px solid #ccc; }
+  .nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 40px; border-bottom: 1px solid var(--borde); }
+  .nav b { font-size: 18px; letter-spacing: -.01em; }
+  .nav b span { color: var(--acento-texto); }
+  .nav nav { display: flex; gap: 28px; color: var(--suave); font-size: 15px; }
+  .boton { display: inline-flex; align-items: center; gap: 10px; background: var(--boton); color: var(--boton-texto); border-radius: 8px; padding: 12px 20px; font-weight: 600; font-size: 15px; text-decoration: none; }
+  .boton.sec { background: transparent; color: var(--texto); border: 1px solid var(--borde-fuerte); }
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; padding: 72px 40px 64px; align-items: center; background: var(--hero-fondo, var(--fondo)); color: var(--hero-texto, var(--texto)); }
+  .etiqueta { font: 12px/1 ui-monospace, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--hero-suave, var(--suave)); }
+  .hero h3 { font-size: 52px; line-height: 1.04; letter-spacing: -.025em; margin: 14px 0 16px; font-weight: 650; }
+  .hero h3 em { font-style: normal; color: var(--hero-acento, var(--acento-texto)); }
+  .hero p { font-size: 18px; color: var(--hero-suave, var(--suave)); margin: 0 0 28px; max-width: 480px; }
+  .hero .acciones { display: flex; gap: 12px; }
+  .hero .boton.sec { color: var(--hero-texto, var(--texto)); border-color: var(--hero-borde, var(--borde-fuerte)); }
+  .terminal { background: var(--terminal); color: #E6E6E6; border-radius: 12px; padding: 18px 20px 22px; font: 14px/1.7 ui-monospace, Consolas, monospace; border: 1px solid var(--terminal-borde); box-shadow: 0 24px 48px -24px rgba(0,0,0,.35); }
+  .terminal .barra { display: flex; gap: 6px; margin-bottom: 14px; }
+  .terminal .barra i { width: 10px; height: 10px; border-radius: 50%; background: #3a3a3a; }
+  .terminal .ok { color: var(--acento-claro); }
+  .terminal .gris { color: #8a8a8a; }
+  .servicios { padding: 56px 40px; background: var(--superficie-fondo, var(--fondo)); }
+  .servicios h4 { font-size: 30px; letter-spacing: -.02em; margin: 8px 0 24px; }
+  .bento { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; }
+  .tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: 12px; padding: 22px; min-height: 150px; }
+  .tarjeta b { display: block; font-size: 17px; margin-bottom: 6px; }
+  .tarjeta span { color: var(--suave); font-size: 15px; }
+  .tarjeta .punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--acento-claro); margin-right: 8px; }
+  .tarjeta .chip { display: inline-block; margin-top: 14px; font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--chip); color: var(--chip-texto); }
+
+  #mono {
+    --fondo: #FAFAFA; --superficie: #FFFFFF; --texto: #0A0A0A; --suave: #666666; --borde: #EAEAEA; --borde-fuerte: #CFCFCF;
+    --acento-texto: #0A0A0A; --acento-claro: #0A0A0A; --boton: #0A0A0A; --boton-texto: #FFFFFF;
+    --terminal: #0A0A0A; --terminal-borde: #222; --chip: #F0F0F0; --chip-texto: #333;
+  }
+  #verde {
+    --fondo: #FFFFFF; --superficie: #F8F9F8; --texto: #1C1C1C; --suave: #6B6B6B; --borde: #E6E8E6; --borde-fuerte: #CBD0CB;
+    --acento-texto: #15803D; --acento-claro: #3ECF8E; --boton: #15803D; --boton-texto: #FFFFFF;
+    --terminal: #121412; --terminal-borde: #232823; --chip: #ECFDF3; --chip-texto: #166534;
+  }
+  #mixta {
+    --fondo: #FAFAFA; --superficie: #FFFFFF; --texto: #0A0A0A; --suave: #666666; --borde: #EAEAEA; --borde-fuerte: #CFCFCF;
+    --acento-texto: #15803D; --acento-claro: #3ECF8E; --boton: #3ECF8E; --boton-texto: #052E16;
+    --hero-fondo: #0B0D0C; --hero-texto: #EDEDED; --hero-suave: #A1A1A1; --hero-acento: #3ECF8E; --hero-borde: #333;
+    --terminal: #141816; --terminal-borde: #26302A; --chip: #ECFDF3; --chip-texto: #166534;
+  }
+  #mixta .servicios .boton { background: #0A0A0A; color: #fff; }
+  @media (max-width: 900px) { .hero, .bento { grid-template-columns: 1fr; } .nav nav { display: none; } .opcion, .intro { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Paletas de color</h1>
+  <p>Salen de tus elecciones (Vercel y Supabase). Las tres usan <b>la misma página de prueba</b> y la misma letra provisional del sistema, para que solo compares el color. La letra, la maquetación y el visual de la derecha se definen después.</p>
+  <p>Todas cumplen el contraste mínimo de lectura (WCAG AA).</p>
+</div>
+<div id="opciones"></div>
+<script>
+const opciones = [
+  { id: "mono", nombre: "1 · Monocromo", desc: "Como Vercel: negro, blanco y grises, sin color de marca. El color lo ponen las fotos y capturas de tus proyectos. Es lo más sobrio y elegante, y lo más difícil de que se vea «de IA».",
+    muestras: [["Fondo", "#FAFAFA"], ["Tarjetas", "#FFFFFF"], ["Texto", "#0A0A0A"], ["Texto suave", "#666666"], ["Bordes", "#EAEAEA"], ["Botón", "#0A0A0A"]] },
+  { id: "verde", nombre: "2 · Neutro + verde", desc: "Como Supabase: blanco y grises con un verde de marca en botones, enlaces y detalles. El verde además conecta con WhatsApp, que es tu canal de contacto.",
+    muestras: [["Fondo", "#FFFFFF"], ["Tarjetas", "#F8F9F8"], ["Texto", "#1C1C1C"], ["Texto suave", "#6B6B6B"], ["Verde (botones y texto)", "#15803D"], ["Verde claro (detalles)", "#3ECF8E"]] },
+  { id: "mixta", nombre: "3 · Claro con portada oscura", desc: "Mezcla: el sitio es claro (Vercel), pero la portada y alguna sección técnica (servidores, terminal) van en negro con el verde brillando, como Resend y Oxide, que te gustaron en maquetación.",
+    muestras: [["Fondo", "#FAFAFA"], ["Portada oscura", "#0B0D0C"], ["Texto", "#0A0A0A"], ["Texto suave", "#666666"], ["Verde en oscuro", "#3ECF8E"], ["Verde en claro", "#15803D"]] },
+];
+const pagina = `
+  <div class="pagina">
+    <div class="nav"><b>Digital<span>Factory</span></b><nav><span>Servicios</span><span>Proyectos</span><span>Cómo trabajo</span><span>Contacto</span></nav><a class="boton" href="#">Escribir por WhatsApp</a></div>
+    <section class="hero">
+      <div>
+        <div class="etiqueta">Software e infraestructura · Colombia</div>
+        <h3>Su sistema, su red y su servidor. <em>Un solo responsable.</em></h3>
+        <p>Desarrollo a la medida, bots de WhatsApp, servidores, redes, escritorios remotos y puntos POS para empresas con oficina.</p>
+        <div class="acciones"><a class="boton" href="#">Escribir por WhatsApp</a><a class="boton sec" href="#">Ver proyectos</a></div>
+      </div>
+      <div class="terminal">
+        <div class="barra"><i></i><i></i><i></i></div>
+        <div class="gris">$ diagnostico --oficina</div>
+        <div><span class="ok">✓</span> Servidor SQL Server en línea</div>
+        <div><span class="ok">✓</span> Copia de seguridad: hoy 02:00</div>
+        <div><span class="ok">✓</span> 3 sedes conectadas por escritorio remoto</div>
+        <div><span class="ok">✓</span> Bot de pedidos respondiendo</div>
+        <div class="gris">_</div>
+      </div>
+    </section>
+    <section class="servicios">
+      <div class="etiqueta">Servicios</div>
+      <h4>Lo que se le resuelve a su empresa</h4>
+      <div class="bento">
+        <div class="tarjeta"><b><span class="punto"></span>Software a la medida</b><span>Aplicaciones web, móviles y de escritorio. Mantenimiento de Visual FoxPro.</span><br><span class="chip">En producción</span></div>
+        <div class="tarjeta"><b>Bots de WhatsApp</b><span>Pedidos, citas y clientes en un CRM.</span></div>
+        <div class="tarjeta"><b>Servidores</b><span>Windows Server, SQL Server y copias automáticas.</span></div>
+      </div>
+    </section>
+  </div>`;
+const cont = document.getElementById("opciones");
+for (const o of opciones) {
+  cont.insertAdjacentHTML("beforeend", `
+    <section class="opcion" id="${o.id}">
+      <h2>${o.nombre}</h2><p>${o.desc}</p>
+      <div class="muestras">${o.muestras.map(([n, c]) => `<div class="muestra"><i style="background:${c}"></i><div><b>${n}</b><code>${c}</code></div></div>`).join("")}</div>
+      ${pagina}
+    </section>`);
+}
+</script>
+</body>
+</html>

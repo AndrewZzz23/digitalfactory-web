@@ -1,4 +1,6 @@
 ---
+import "../styles/global.css";
+
 interface Props {
   titulo?: string;
   descripcion?: string;
@@ -14,6 +16,7 @@ const canonica = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0a0a" />
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={canonica} />
@@ -28,19 +31,3 @@ const canonica = new URL(Astro.url.pathname, Astro.site);
     <slot />
   </body>
 </html>
-
-<style is:global>
-  /* Estilos provisionales: el diseño se define primero en propuestas (ver CLAUDE.md). */
-  :root {
-    color-scheme: light dark;
-  }
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
-  body {
-    margin: 0;
-    font: 16px/1.55 system-ui, sans-serif;
-  }
-</style>

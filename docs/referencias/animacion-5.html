@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animación · enjambre de puntos · Digital Factory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 "IBM Plex Sans", system-ui, sans-serif; background: #050505; color: #F5F5F5; }
+  .intro { max-width: 920px; padding: 40px 48px 16px; }
+  .intro h1 { margin: 0 0 8px; font-size: 34px; font-weight: 600; letter-spacing: -.025em; }
+  .intro p { margin: 0 0 8px; color: #A3A3A3; }
+  .marco { padding: 0 48px 56px; }
+  .portada { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; background: #0A0A0A; border: 1px solid #222; border-radius: 16px; overflow: hidden; min-height: 560px; padding-left: 56px; position: relative; }
+  .portada .texto { position: relative; z-index: 2; pointer-events: none; }
+  .portada .texto .boton { pointer-events: auto; }
+  .etq { font: 500 12px "IBM Plex Mono", monospace; letter-spacing: .12em; text-transform: uppercase; color: #FF5A1F; }
+  .portada h2 { font-size: 52px; font-weight: 600; letter-spacing: -.025em; line-height: 1.05; margin: 14px 0 16px; }
+  .portada h2 em { font-style: normal; color: #FF5A1F; }
+  .portada p { color: #A3A3A3; font-size: 18px; margin: 0 0 28px; max-width: 460px; }
+  .boton { font: 500 14px "IBM Plex Mono", monospace; background: #FF5A1F; color: #0A0A0A; padding: 12px 18px; border-radius: 8px; display: inline-block; }
+  .lienzo { position: relative; height: 560px; }
+  .portada { touch-action: manipulation; cursor: pointer; }
+  .portada > canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+  .brillo { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; width: 380px; height: 320px; left: calc(50% - 190px); top: calc(50% - 160px); width: 300px; height: 260px; background: #FF6A00; opacity: .1; }
+  .pista { z-index: 2; position: absolute; right: 18px; bottom: 16px; font: 500 11px "IBM Plex Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #8a8a8a; pointer-events: none; transition: opacity .3s; }
+  .pista b { color: #FF5A1F; font-weight: 500; }
+  @media (max-width: 1000px) {
+    .intro, .marco { padding-left: 16px; padding-right: 16px; }
+    .portada { grid-template-columns: 1fr; padding: 32px 20px 0; }
+    .portada h2 { font-size: 34px; }
+    .lienzo { height: 380px; }
+  }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Enjambre de puntos</h1>
+  <p>Muchos puntos sueltos que giran alrededor del mouse como un enjambre. <b>Clic</b> (o tocar, en el celular): vuelan a su lugar, arman el cubo y se llena de color. Otro clic, o unos segundos sin tocarlo, y se vuelve a abrir. Al cargar la página se arma una vez solo, para que todos vean la marca.</p>
+</div>
+<div class="marco">
+  <div class="portada"><canvas></canvas>
+    <div class="texto"><span class="etq">Software · Servidores · Redes · WhatsApp</span><h2>Su sistema, su red y su servidor. <em>Un solo responsable.</em></h2><p>Desarrollo software a la medida e instalo la tecnología de su empresa: servidores, redes, puntos POS y bots de WhatsApp.</p><span class="boton">Escribir por WhatsApp</span></div>
+    <div class="lienzo"><div class="brillo"></div><span class="pista" id="pista"><b>Clic</b> para armar el cubo</span></div>
+  </div>
+</div>
+<script>
+const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const C = { top: "#F5F5F5", izq: "#C4C4C4", der: "#8F8F8F", rojo: "#C8160A", naranja: "#FF8A00", piso: "#1A1A1A" };
+const CARAS = [
+  [[[0, 0, 2], [2, 0, 2], [2, 1, 2], [1, 1, 2], [1, 2, 2], [0, 2, 2]], C.top], [[[2, 0, 0], [2, 2, 0], [2, 2, 1], [2, 1, 1], [2, 1, 2], [2, 0, 2]], C.der],
+  [[[0, 2, 0], [2, 2, 0], [2, 2, 1], [1, 2, 1], [1, 2, 2], [0, 2, 2]], C.izq], [[[1, 1, 1], [1, 2, 1], [1, 2, 2], [1, 1, 2]], C.rojo],
+  [[[1, 1, 1], [2, 1, 1], [2, 1, 2], [1, 1, 2]], C.naranja], [[[1, 1, 1], [2, 1, 1], [2, 2, 1], [1, 2, 1]], C.piso],
+];
+const ARISTAS = [[[0, 0, 2], [2, 0, 2]], [[2, 0, 2], [2, 1, 2]], [[2, 1, 2], [1, 1, 2]], [[1, 1, 2], [1, 2, 2]], [[1, 2, 2], [0, 2, 2]], [[0, 2, 2], [0, 0, 2]],
+  [[2, 0, 2], [2, 0, 0]], [[2, 0, 0], [2, 2, 0]], [[2, 2, 0], [0, 2, 0]], [[0, 2, 0], [0, 2, 2]], [[2, 2, 0], [2, 2, 1]], [[2, 2, 1], [2, 1, 1]], [[2, 1, 1], [2, 1, 2]],
+  [[2, 2, 1], [1, 2, 1]], [[1, 2, 1], [1, 2, 2]], [[1, 1, 1], [2, 1, 1]], [[1, 1, 1], [1, 2, 1]], [[1, 1, 1], [1, 1, 2]]];
+// Cuadros de una pieza sobre cada cara: [eje fijo, valor, rango u, rango v], para rellenar el cubo de puntos.
+const CUADROS = [
+  ["z", 2, [0, 1], [0, 1]], ["z", 2, [1, 2], [0, 1]], ["z", 2, [0, 1], [1, 2]],
+  ["x", 2, [0, 1], [0, 1]], ["x", 2, [1, 2], [0, 1]], ["x", 2, [0, 1], [1, 2]],
+  ["y", 2, [0, 1], [0, 1]], ["y", 2, [1, 2], [0, 1]], ["y", 2, [0, 1], [1, 2]],
+  ["x", 1, [1, 2], [1, 2], "hueco"], ["y", 1, [1, 2], [1, 2], "hueco"], ["z", 1, [1, 2], [1, 2]],
+];
+const P = (x, y, z) => [(x - y) * 0.866, (x + y) * 0.5 - z];
+
+const caja = document.querySelector(".portada"), zona = document.querySelector(".lienzo"), texto = document.querySelector(".portada .texto"), lienzo = caja.querySelector("canvas"), ctx = lienzo.getContext("2d"), pista = document.getElementById("pista");
+let W, H, s, cx, cy, zw, zh, tr;
+const ajustar = () => { const r = caja.getBoundingClientRect(), d = devicePixelRatio || 1; W = r.width; H = r.height; lienzo.width = W * d; lienzo.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+  const z = zona.getBoundingClientRect(), t = texto.getBoundingClientRect();
+  zw = z.width; zh = z.height; cx = z.left - r.left + zw / 2; cy = z.top - r.top + zh / 2; s = Math.min(zw, zh) * .11;
+  tr = { l: t.left - r.left, r: t.right - r.left, t: t.top - r.top, b: t.bottom - r.top };
+  for (const p of puntos) libre(p);
+};
+const puntos = [];
+// Sitio libre de cada punto: nube más densa cerca del cubo (distribución normal).
+const normal = () => Math.sqrt(-2 * Math.log(Math.random() || 1e-9)) * Math.cos(6.283 * Math.random());
+function libre(p) { p.lx = cx + p.nx * zw * .24; p.ly = cy + p.ny * zh * .26; }
+ARISTAS.forEach(([a, b], n) => { for (let i = 0; i <= 18; i++) { const t = i / 18; puntos.push({ h: P(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t), tipo: n >= 15 ? "fuego" : "arista" }); } });
+for (const [eje, val, [u0, u1], [v0, v1], hueco] of CUADROS) for (let i = 1; i < 6; i++) for (let j = 1; j < 6; j++) {
+  const u = u0 + (u1 - u0) * i / 6, v = v0 + (v1 - v0) * j / 6;
+  const q = eje === "z" ? [u, v, val] : eje === "x" ? [val, u, v] : [u, val, v];
+  puntos.push({ h: P(...q), tipo: hueco ? "fuego" : "cara" });
+}
+for (const p of puntos) { p.nx = normal(); p.ny = normal(); }
+ajustar(); addEventListener("resize", ajustar);
+for (const p of puntos) {
+  p.x = p.lx; p.y = p.ly; p.vx = p.vy = 0;
+  p.fase = Math.random() * 6.28; p.retraso = Math.random() * 350; p.r = p.tipo === "cara" ? 1.1 : 1.6;
+}
+
+let raton = null, armado = false, desdeArmado = 0, lleno = 0;
+const armar = (si, t = performance.now()) => { armado = si; desdeArmado = t; pista.innerHTML = si ? "<b>Clic</b> para soltar" : "<b>Clic</b> para armar el cubo"; };
+caja.addEventListener("pointermove", (e) => { const r = caja.getBoundingClientRect(); raton = { x: e.clientX - r.left, y: e.clientY - r.top }; });
+caja.addEventListener("pointerleave", () => { raton = null; });
+caja.addEventListener("click", () => armar(!armado));
+setTimeout(() => armar(true), 1200);   // se arma una vez al cargar
+
+(function cuadro(t) {
+  ctx.clearRect(0, 0, W, H);
+  if (armado && t - desdeArmado > 5500) armar(false, t);   // se suelta solo después de un rato
+  let desorden = 0;
+  for (const p of puntos) {
+    const hx = cx + p.h[0] * s, hy = cy + p.h[1] * s;
+    let fx, fy, freno;
+    if (armado && t - desdeArmado > p.retraso) {
+      fx = (hx - p.x) * .05; fy = (hy - p.y) * .05; freno = .8;
+    } else {
+      // Suelto: flota alrededor de su sitio libre y gira alrededor del mouse.
+      const lx = p.lx + Math.sin(t / 2200 + p.fase) * 22, ly = p.ly + Math.cos(t / 2600 + p.fase) * 22;
+      fx = (lx - p.x) * .006; fy = (ly - p.y) * .006; freno = .93;
+      if (raton) {
+        const dx = raton.x - p.x, dy = raton.y - p.y, d = Math.hypot(dx, dy) || 1, R = 170;
+        if (d < R) { const f = (1 - d / R) * .9, ux = dx / d, uy = dy / d; fx += (ux * .35 - uy) * f; fy += (uy * .35 + ux) * f; }
+      }
+    }
+    if (quieto) { if (armado) { p.x = hx; p.y = hy; } } else { p.vx = (p.vx + fx) * freno; p.vy = (p.vy + fy) * freno; p.x += p.vx; p.y += p.vy; }
+    desorden += Math.hypot(p.x - hx, p.y - hy);
+  }
+  desorden /= puntos.length;
+  lleno += ((armado && desorden < 2.5 ? 1 : 0) - lleno) * (armado ? .06 : .2);
+  if (lleno > .01) {
+    ctx.globalAlpha = lleno;
+    for (const [pts, color] of CARAS) {
+      ctx.beginPath(); pts.forEach((q, i) => { const [x, y] = P(...q); ctx[i ? "lineTo" : "moveTo"](cx + x * s, cy + y * s); }); ctx.closePath();
+      ctx.fillStyle = color; ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.stroke();
+    }
+  }
+  for (const p of puntos) {
+    const base = p.tipo === "cara" ? .45 : .9;
+    const dt = Math.hypot(Math.max(tr.l - p.x, 0, p.x - tr.r), Math.max(tr.t - p.y, 0, p.y - tr.b));
+    const borde = Math.min(p.x, W - p.x, p.y, H - p.y);
+    const ver = Math.min(1, Math.max(0, (dt - 10) / 90)) * Math.min(1, Math.max(0, borde / 60));
+    ctx.globalAlpha = base * (1 - lleno * .85) * ver;
+    ctx.fillStyle = p.tipo === "fuego" ? "#FF6A1F" : "#F5F5F5";
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.29); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(cuadro);
+})(0);
+</script>
+</body>
+</html>

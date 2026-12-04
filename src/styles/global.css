@@ -1,0 +1,125 @@
+/* Sistema visual de Digital Factory (ver docs/contexto.md). Solo modo oscuro. */
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+
+:root {
+  color-scheme: dark;
+  --fondo: #0a0a0a;
+  --tarjeta: #141414;
+  --borde: #262626;
+  --texto: #f5f5f5;
+  --texto-suave: #a3a3a3;
+  --acento: #ff5a1f;
+  --brillo-naranja: #ff6a00;
+  --brillo-rojo: #e5180b;
+
+  --letra: "IBM Plex Sans", system-ui, sans-serif;
+  --letra-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --ancho: 1240px;
+  --margen: clamp(20px, 4vw, 48px);
+  --suave: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--fondo);
+  scroll-behavior: smooth;
+  scrollbar-color: #333 var(--fondo);
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font: 400 17px/1.6 var(--letra);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--acento);
+  color: var(--fondo);
+}
+
+:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
+  text-wrap: balance;
+  margin: 0;
+}
+
+.contenedor {
+  max-width: var(--ancho);
+  margin-inline: auto;
+  padding-inline: var(--margen);
+}
+
+/* Botones: letra mono, como se eligió para etiquetas y botones. */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 15px/1 var(--letra-mono);
+  text-decoration: none;
+  padding: 14px 20px;
+  border-radius: 8px;
+  background: var(--acento);
+  color: var(--fondo);
+  border: 1px solid var(--acento);
+  transition: background-color 0.2s, transform 0.2s var(--suave);
+  white-space: nowrap;
+}
+.boton:hover {
+  background: #ff7340;
+}
+.boton:active {
+  transform: translateY(1px);
+}
+.boton.secundario {
+  background: transparent;
+  color: var(--texto);
+  border-color: #3a3a3a;
+}
+.boton.secundario:hover {
+  border-color: var(--acento);
+}
+.boton svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

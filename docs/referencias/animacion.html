@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animación del sitio · Digital Factory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 "IBM Plex Sans", system-ui, sans-serif; background: #050505; color: #F5F5F5; }
+  svg { display: block; }
+  .intro { max-width: 920px; padding: 40px 48px 8px; }
+  .intro h1 { margin: 0 0 8px; font-size: 34px; font-weight: 600; letter-spacing: -.025em; }
+  .intro p { margin: 0 0 8px; color: #A3A3A3; }
+  .seccion { padding: 32px 48px 8px; }
+  .seccion > h2 { margin: 0 0 4px; font-size: 24px; font-weight: 600; letter-spacing: -.02em; display: flex; gap: 12px; align-items: baseline; }
+  .seccion > h2 span { font-family: "IBM Plex Mono", monospace; color: #FF5A1F; font-size: 13px; letter-spacing: .12em; }
+  .seccion > p { margin: 0 0 18px; color: #A3A3A3; max-width: 820px; }
+  .rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .rejilla.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .panel { background: #0A0A0A; border: 1px solid #222; border-radius: 14px; padding: 18px 20px 20px; }
+  .panel h3 { margin: 0; font-size: 17px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+  .panel h3 small { font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #A3A3A3; border: 1px solid #2c2c2c; border-radius: 6px; padding: 1px 7px; }
+  .panel p { margin: 4px 0 0; color: #A3A3A3; font-size: 14px; }
+  .escenario { height: 320px; border-radius: 10px; background: #0A0A0A; border: 1px solid #1a1a1a; position: relative; overflow: hidden; display: grid; place-items: center; margin-bottom: 14px; }
+  .brillo { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; }
+  .repetir { font: 500 12px "IBM Plex Mono", monospace; letter-spacing: .04em; text-transform: uppercase; background: transparent; color: #F5F5F5; border: 1px solid #333; border-radius: 8px; padding: 6px 12px; cursor: pointer; position: absolute; right: 12px; top: 12px; z-index: 2; transition: border-color .2s; }
+  .repetir:hover { border-color: #FF5A1F; }
+
+  /* A1 · Cubo que se arma */
+  @keyframes pieza { 0%, 12% { transform: translateY(-150px); opacity: 0; } 30% { opacity: 1; } 42%, 70% { transform: translateY(0); opacity: 1; } 86%, 100% { transform: translateY(-150px); opacity: 0; } }
+  .pieza { animation: pieza 6s cubic-bezier(.65, 0, .35, 1) infinite; }
+
+  /* A2 · Terminal */
+  .terminal { width: 88%; background: #0d0d0d; border: 1px solid #262626; border-radius: 10px; font: 13px/1.75 "IBM Plex Mono", monospace; color: #A3A3A3; overflow: hidden; position: relative; }
+  .terminal .barra { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid #1f1f1f; }
+  .terminal .barra i { width: 9px; height: 9px; border-radius: 50%; background: #2a2a2a; }
+  .terminal pre { margin: 0; padding: 14px 16px; min-height: 196px; font: inherit; white-space: pre-wrap; }
+  .terminal .ok { color: #F5F5F5; } .terminal .cmd { color: #FF8A00; }
+  .cursor { display: inline-block; width: 8px; height: 15px; background: #FF5A1F; vertical-align: -2px; animation: parpadeo 1s steps(1) infinite; }
+  @keyframes parpadeo { 50% { opacity: 0; } }
+
+  /* B · Entradas */
+  .fila { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 86%; }
+  .bloque { background: #141414; border: 1px solid #262626; border-radius: 10px; padding: 14px; height: 150px; }
+  .bloque b { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  .bloque i { display: block; height: 7px; border-radius: 4px; background: #262626; margin-top: 7px; }
+  .bloque i:nth-of-type(2) { width: 70%; }
+  .suave .bloque { animation: subir .9s cubic-bezier(.22, 1, .36, 1) both; }
+  .escalon .bloque { animation: subir .9s cubic-bezier(.22, 1, .36, 1) both; }
+  .escalon .bloque:nth-child(2) { animation-delay: .12s; } .escalon .bloque:nth-child(3) { animation-delay: .24s; }
+  @keyframes subir { from { opacity: 0; transform: translateY(18px); } }
+  .armar .bloque { animation: armar 1s cubic-bezier(.65, 0, .35, 1) both; }
+  .armar .bloque:nth-child(2) { animation-delay: .15s; } .armar .bloque:nth-child(3) { animation-delay: .3s; }
+  @keyframes armar { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .armar .bloque::before { content: ""; display: block; height: 2px; background: #FF5A1F; margin: -14px -14px 12px; animation: linea 1s .2s both; }
+  @keyframes linea { from { transform: scaleX(0); transform-origin: left; } }
+
+  /* C · Tarjetas al pasar el mouse */
+  .tarjeta { background: #141414; border: 1px solid #262626; border-radius: 12px; padding: 18px; width: 82%; position: relative; cursor: default; }
+  .tarjeta h4 { margin: 10px 0 4px; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+  .tarjeta p { margin: 0; color: #A3A3A3; font-size: 14px; }
+  .tarjeta .mas { font: 500 12px "IBM Plex Mono", monospace; color: #FF5A1F; margin-top: 12px; display: inline-flex; gap: 6px; text-transform: uppercase; letter-spacing: .04em; }
+  .tarjeta .mas span { transition: transform .25s cubic-bezier(.22, 1, .36, 1); }
+  .c-borde { transition: border-color .3s, box-shadow .3s; }
+  .c-borde::after { content: ""; position: absolute; inset: 20% 10% -10%; background: #FF6A00; filter: blur(50px); opacity: 0; z-index: -1; transition: opacity .4s; }
+  .c-borde:hover { border-color: #FF5A1F80; } .c-borde:hover::after { opacity: .28; }
+  .c-borde:hover .mas span { transform: translateX(4px); }
+  .c-sube { transition: transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s, background .3s; }
+  .c-sube:hover { transform: translateY(-6px); background: #181818; box-shadow: 0 18px 40px #000c; }
+  .c-cubo .mini .p { transform: translateY(-34px); opacity: 0; transition: transform .45s cubic-bezier(.34, 1.4, .64, 1), opacity .2s; }
+  .c-cubo:hover .mini .p { transform: none; opacity: 1; }
+  .c-cubo { transition: border-color .3s; } .c-cubo:hover { border-color: #3a3a3a; }
+  .c-cubo:hover .mas span { transform: translateX(4px); }
+  .escenario.c { background: #0A0A0A; isolation: isolate; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+  @media (max-width: 1000px) {
+    .rejilla, .rejilla.tres { grid-template-columns: 1fr; }
+    .seccion, .intro { padding-left: 16px; padding-right: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Animación del sitio</h1>
+  <p>Todo se mueve de verdad en esta página. Son tres decisiones: <b>qué se mueve en la portada</b>, <b>cómo entra el contenido al bajar</b> y <b>qué pasa al poner el mouse en las tarjetas</b>. El ritmo general es el de Resend: lento y suave, nada que distraiga.</p>
+  <p>En celulares con «reducir movimiento» activado, todo queda quieto.</p>
+</div>
+
+<section class="seccion">
+  <h2><span>A</span>La portada: el visual que se mueve</h2>
+  <p>Va a la derecha del titular, como el cubo de Resend o el rack de Oxide. Elige uno.</p>
+  <div class="rejilla">
+    <div class="panel"><div class="escenario">
+      <div class="brillo" style="width:240px;height:200px;background:#FF6A00;opacity:.22;left:28%;top:22%"></div>
+      <div class="brillo" style="width:200px;height:180px;background:#E5180B;opacity:.2;left:46%;top:40%"></div>
+      <svg viewBox="-130 -280 260 420" height="270" id="a1" style="position:relative"></svg>
+    </div><h3>A1 · El cubo se arma <small>como Resend</small></h3><p>El cubo del logo: la pieza que falta baja, encaja y vuelve a salir, en bucle. Cuenta la idea de la marca (una fábrica que arma soluciones) sin decir nada.</p></div>
+
+    <div class="panel"><div class="escenario">
+      <div class="terminal"><div class="barra"><i></i><i></i><i></i></div><pre id="a2"></pre></div>
+    </div><h3>A2 · Terminal que escribe sola <small>como Oxide</small></h3><p>Una consola que va instalando y configurando: servidor, copias de seguridad, bot de WhatsApp. Muy técnica, habla el idioma de sistemas.</p></div>
+
+    <div class="panel"><div class="escenario"><svg viewBox="0 0 640 320" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%" id="a3"></svg>
+    </div><h3>A3 · Ola de cubos <small>como Stripe</small></h3><p>El patrón de cubos de la marca sube y baja como una ola lenta; solo un cubo está en fabricación. Ambiente, sin protagonismo.</p></div>
+
+    <div class="panel"><div class="escenario"><canvas id="a4" style="width:100%;height:100%"></canvas>
+    </div><h3>A4 · Partículas que forman el cubo <small>como Koombea</small></h3><p>Puntos sueltos que se juntan y dibujan el cubo, se sostienen y se vuelven a soltar. Llamativo y más «tecnológico».</p></div>
+  </div>
+</section>
+
+<section class="seccion">
+  <h2><span>B</span>Cómo entra el contenido al bajar</h2>
+  <p>Cuando cada sección aparece en pantalla. Usa el botón «Repetir» para verla otra vez.</p>
+  <div class="rejilla tres">
+    <div class="panel"><div class="escenario" style="height:240px"><button class="repetir">Repetir</button><div class="fila suave"><div class="bloque"><b>Software</b><i></i><i></i></div><div class="bloque"><b>Servidores</b><i></i><i></i></div><div class="bloque"><b>Redes</b><i></i><i></i></div></div>
+    </div><h3>B1 · Suave</h3><p>Todo aparece a la vez, subiendo un poco. Lo más discreto.</p></div>
+    <div class="panel"><div class="escenario" style="height:240px"><button class="repetir">Repetir</button><div class="fila escalon"><div class="bloque"><b>Software</b><i></i><i></i></div><div class="bloque"><b>Servidores</b><i></i><i></i></div><div class="bloque"><b>Redes</b><i></i><i></i></div></div>
+    </div><h3>B2 · Escalonada <small>como Ramotion</small></h3><p>Igual, pero uno tras otro. Da ritmo y guía la lectura.</p></div>
+    <div class="panel"><div class="escenario" style="height:240px"><button class="repetir">Repetir</button><div class="fila armar"><div class="bloque"><b>Software</b><i></i><i></i></div><div class="bloque"><b>Servidores</b><i></i><i></i></div><div class="bloque"><b>Redes</b><i></i><i></i></div></div>
+    </div><h3>B3 · Se construye</h3><p>Cada bloque se arma de abajo hacia arriba con una línea naranja. Más de «fábrica».</p></div>
+  </div>
+</section>
+
+<section class="seccion">
+  <h2><span>C</span>Al pasar el mouse por las tarjetas</h2>
+  <p>Pon el mouse encima de cada tarjeta (como en Supabase, cada una responde).</p>
+  <div class="rejilla tres" id="seccion-c"></div>
+</section>
+
+<section class="seccion" style="padding-bottom:56px">
+  <h2><span>→</span>Mi recomendación</h2>
+  <p><b style="color:#F5F5F5">A1 + B2 + C3.</b> El cubo que se arma en la portada y la tarjeta que «encaja» su pieza repiten la misma idea de la marca en dos tamaños; la entrada escalonada da ritmo sin cansar. Todo esto se hace con Motion, que ya está instalado, y pesa muy poco.</p>
+</section>
+
+<script>
+const iso = (u, dx = 0, dy = 0) => (x, y, z) => [((x - y) * 0.866 * u + dx).toFixed(1), ((x + y) * 0.5 * u - z * u + dy).toFixed(1)];
+const pol = (P, pts, c) => `<polygon points="${pts.map((p) => P(...p).join(",")).join(" ")}" fill="${c}"/>`;
+const C = { top: "#F5F5F5", izq: "#C4C4C4", der: "#8F8F8F", rojo: "#C8160A", naranja: "#FF8A00", piso: "#1A1A1A" };
+const cuboHueco = (P) => pol(P, [[0, 0, 2], [2, 0, 2], [2, 1, 2], [1, 1, 2], [1, 2, 2], [0, 2, 2]], C.top) + pol(P, [[2, 0, 0], [2, 2, 0], [2, 2, 1], [2, 1, 1], [2, 1, 2], [2, 0, 2]], C.der)
+  + pol(P, [[0, 2, 0], [2, 2, 0], [2, 2, 1], [1, 2, 1], [1, 2, 2], [0, 2, 2]], C.izq) + pol(P, [[1, 1, 1], [1, 2, 1], [1, 2, 2], [1, 1, 2]], C.rojo)
+  + pol(P, [[1, 1, 1], [2, 1, 1], [2, 1, 2], [1, 1, 2]], C.naranja) + pol(P, [[1, 1, 1], [2, 1, 1], [2, 2, 1], [1, 2, 1]], C.piso);
+// La pieza lleva un borde de su mismo color para que no se vean costuras al encajar.
+const cara = (P, pts, c) => pol(P, pts, c).replace("/>", ` stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`);
+const pieza = (P) => cara(P, [[1, 1, 2], [2, 1, 2], [2, 2, 2], [1, 2, 2]], C.top) + cara(P, [[2, 1, 1], [2, 2, 1], [2, 2, 2], [2, 1, 2]], C.der) + cara(P, [[1, 2, 1], [2, 2, 1], [2, 2, 2], [1, 2, 2]], C.izq);
+
+// A1
+{ const P = iso(60, 0, 0); document.getElementById("a1").innerHTML = cuboHueco(P) + `<g class="pieza">${pieza(P)}</g>`; }
+
+// A2 · Terminal
+{
+  const lineas = [["cmd", "$ df instalar servidor --oficina"], ["", "  configurando Windows Server…"], ["ok", "  ✓ servidor listo"], ["cmd", "$ df copias --automaticas"], ["ok", "  ✓ copias de seguridad activas"], ["cmd", "$ df bot whatsapp --pedidos"], ["ok", "  ✓ bot respondiendo a clientes"]];
+  const pre = document.getElementById("a2");
+  async function escribir() {
+    for (;;) {
+      pre.innerHTML = "";
+      for (const [clase, texto] of lineas) {
+        const span = document.createElement("span"); span.className = clase; pre.appendChild(span);
+        const cursor = document.createElement("span"); cursor.className = "cursor"; pre.appendChild(cursor);
+        for (const letra of texto) { span.textContent += letra; await new Promise((r) => setTimeout(r, clase === "cmd" ? 45 : 14)); }
+        cursor.remove(); pre.appendChild(document.createTextNode("\n"));
+        await new Promise((r) => setTimeout(r, clase === "cmd" ? 500 : 260));
+      }
+      const cursor = document.createElement("span"); cursor.className = "cursor"; pre.appendChild(cursor);
+      await new Promise((r) => setTimeout(r, 2800));
+    }
+  }
+  escribir();
+}
+
+// A3 · Ola de cubos
+{
+  const svg = document.getElementById("a3"), k = 0.32, w = 103.92 * k, cubos = [];
+  for (let j = -1; j < 11; j++) for (let i = -1; i < 16; i++) cubos.push({ x: i * 2 * w + (j % 2 ? w : 0), y: j * 180 * k, especial: i === 4 && j === 3 });
+  const rombos = (cx, cy) => {
+    const r = (pts, c) => `<polygon points="${pts.map((p) => p.join(",")).join(" ")}" fill="${c}"/>`, h = 120 * k, m = 60 * k;
+    return r([[cx, cy - h], [cx + w, cy - m], [cx, cy], [cx - w, cy - m]], "#1E1E1E") + r([[cx - w, cy - m], [cx, cy], [cx, cy + h], [cx - w, cy + m]], "#161616") + r([[cx, cy], [cx + w, cy - m], [cx + w, cy + m], [cx, cy + h]], "#101010");
+  };
+  svg.innerHTML = cubos.map((c) => `<g>${c.especial ? `<g transform="translate(${c.x},${c.y}) scale(${k})">${cuboHueco(iso(60, 0, 0))}</g>` : rombos(c.x, c.y)}</g>`).join("");
+  const grupos = [...svg.children];
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  (function mover(t) {
+    cubos.forEach((c, n) => grupos[n].setAttribute("transform", `translate(0,${(Math.sin(t / 1400 - c.x / 120 - c.y / 160) * 7).toFixed(2)})`));
+    if (!quieto) requestAnimationFrame(mover);
+  })(0);
+}
+
+// A4 · Partículas
+{
+  const lienzo = document.getElementById("a4"), ctx = lienzo.getContext("2d");
+  const P = (x, y, z) => [(x - y) * 0.866, (x + y) * 0.5 - z];
+  const aristas = [[[0, 0, 2], [2, 0, 2]], [[2, 0, 2], [2, 1, 2]], [[2, 1, 2], [1, 1, 2]], [[1, 1, 2], [1, 2, 2]], [[1, 2, 2], [0, 2, 2]], [[0, 2, 2], [0, 0, 2]],
+    [[2, 0, 2], [2, 0, 0]], [[2, 0, 0], [2, 2, 0]], [[2, 2, 0], [0, 2, 0]], [[0, 2, 0], [0, 2, 2]], [[2, 2, 0], [2, 2, 1]], [[2, 2, 1], [2, 1, 1]], [[2, 1, 1], [2, 1, 2]],
+    [[2, 2, 1], [1, 2, 1]], [[1, 2, 1], [1, 2, 2]], [[1, 1, 1], [2, 1, 1]], [[1, 1, 1], [1, 2, 1]], [[1, 1, 1], [1, 1, 2]]];
+  const destinos = [];
+  aristas.forEach(([a, b], n) => { for (let i = 0; i <= 14; i++) { const t = i / 14; destinos.push({ p: P(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t), fuego: n >= 15 }); } });
+  let W, H;
+  const ajustar = () => { const r = lienzo.getBoundingClientRect(), d = devicePixelRatio || 1; W = r.width; H = r.height; lienzo.width = W * d; lienzo.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+  ajustar(); addEventListener("resize", ajustar);
+  const puntos = destinos.map((d) => ({ ...d, sx: Math.random(), sy: Math.random(), fase: Math.random() * 6.28 }));
+  const suave = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  (function dibujar(t) {
+    ctx.clearRect(0, 0, W, H);
+    const ciclo = (t / 7000) % 1, junta = suave(Math.min(1, Math.max(0, ciclo < .5 ? (ciclo - .05) / .3 : (.95 - ciclo) / .3)));
+    const s = Math.min(W, H) * 0.36, cx = W / 2, cy = H / 2 + s * 0.05;
+    for (const p of puntos) {
+      const lx = p.sx * W + Math.sin(t / 1600 + p.fase) * 12, ly = p.sy * H + Math.cos(t / 1900 + p.fase) * 12;
+      const x = lx + (cx + p.p[0] * s / 2 - lx) * junta, y = ly + (cy + (p.p[1] - 1) * s / 2 - ly) * junta;
+      ctx.fillStyle = p.fuego ? "#FF6A1F" : `rgba(245,245,245,${0.35 + 0.55 * junta})`;
+      ctx.beginPath(); ctx.arc(x, y, p.fuego ? 1.9 : 1.5, 0, 6.29); ctx.fill();
+    }
+    requestAnimationFrame(dibujar);
+  })(0);
+}
+
+// B · Repetir
+document.querySelectorAll(".repetir").forEach((b) => b.addEventListener("click", () => {
+  const fila = b.nextElementSibling, clase = fila.classList[1];
+  fila.classList.remove(clase); void fila.offsetWidth; fila.classList.add(clase);
+}));
+
+// C · Tarjetas
+{
+  const mini = () => { const P = iso(13, 0, 0); return `<svg class="mini" viewBox="-28 -30 56 60" height="44" style="overflow:visible">${cuboHueco(P)}<g class="p">${pieza(P)}</g></svg>`; };
+  const icono = () => { const P = iso(13, 0, 0); return `<svg viewBox="-28 -30 56 60" height="44">${cuboHueco(P)}</svg>`; };
+  const tarjeta = (clase, dibujo) => `<div class="tarjeta ${clase}">${dibujo}<h4>Bots de WhatsApp</h4><p>El negocio responde, toma pedidos y agenda citas solo, a cualquier hora.</p><span class="mas">Ver más <span>→</span></span></div>`;
+  document.getElementById("seccion-c").innerHTML = [
+    ["c-borde", icono(), "C1 · El borde se enciende", "El borde toma el color de acento y aparece un resplandor suave detrás. La flecha se adelanta."],
+    ["c-sube", icono(), "C2 · Se levanta", "La tarjeta sube un poco y gana sombra, como si la levantaras de la mesa."],
+    ["c-cubo", mini(), "C3 · La pieza encaja", "El cubo de la tarjeta está incompleto; al pasar el mouse, la pieza cae y encaja. El detalle de la marca en cada servicio."],
+  ].map(([c, d, t, p]) => `<div class="panel"><div class="escenario c" style="height:260px">${tarjeta(c, d)}</div><h3>${t}</h3><p>${p}</p></div>`).join("");
+}
+</script>
+</body>
+</html>

@@ -6,13 +6,17 @@
 export const negocio = {
   nombre: "Digital Factory",
   dominio: "digitalfactory.com.co",
-  // PENDIENTE: número real (formato internacional sin espacios para el enlace de WhatsApp).
-  whatsapp: "",
-  // PENDIENTE: correo real (idealmente uno del dominio).
-  correo: "",
-  // PENDIENTE: ¿la página habla en "yo" o en "nosotros"? Por ahora "yo".
-  voz: "yo" as "yo" | "nosotros",
+  // Formato internacional sin espacios, para el enlace de WhatsApp (+57 322 843 8554).
+  whatsapp: "573228438554",
+  correo: "ventas@digitalfactory.com.co",
+  // Voz del sitio (4-dic-2026): hablamos como "nosotros" y tratamos al cliente de "usted".
+  voz: "nosotros" as "yo" | "nosotros",
+  whatsappVisible: "322 843 8554",
 };
+
+// Enlace de WhatsApp con un mensaje inicial ya escrito.
+export const enlaceWhatsApp = (mensaje = "Hola, quiero información sobre sus servicios.") =>
+  `https://wa.me/${negocio.whatsapp}?text=${encodeURIComponent(mensaje)}`;
 
 export type Servicio = {
   id: string;
@@ -79,9 +83,10 @@ export const proyectos: Proyecto[] = [
   },
   {
     titulo: "Bot de pedidos por WhatsApp con CRM",
-    descripcion: "Para una empresa de lácteos: los clientes piden por WhatsApp y cada pedido y cliente queda guardado en un CRM.",
+    descripcion:
+      "Para una empresa de lácteos: los clientes piden por WhatsApp, cada pedido y cliente queda guardado en un CRM y un panel muestra las ventas.",
     estado: "En producción",
-    tecnologias: ["Node.js", "TypeScript", "Supabase"],
+    tecnologias: ["Node.js", "TypeScript", "Supabase", "React"],
   },
   {
     titulo: "Tazk · tareas para equipos",
@@ -94,6 +99,22 @@ export const proyectos: Proyecto[] = [
     titulo: "BarberHub · citas para barberías",
     descripcion: "Agendamiento para varias barberías, con recordatorios automáticos por WhatsApp y una app para el dueño.",
     estado: "En desarrollo",
-    tecnologias: ["TypeScript", "WhatsApp"],
+    tecnologias: ["Next.js", "TypeScript", "PostgreSQL", "WhatsApp"],
+  },
+  {
+    titulo: "Estadia · reservas para alquileres por temporada",
+    descripcion:
+      "Propiedades, reservas y calendario en un solo lugar, con página pública para cada empresa y sincronización con Airbnb.",
+    // PENDIENTE: confirmar estado (¿está publicado?).
+    estado: "En desarrollo",
+    tecnologias: ["React", "TypeScript", "Supabase"],
+  },
+  {
+    titulo: "Informes de ventas e ingresos",
+    descripcion:
+      "Para una distribuidora con varios puntos de venta: ventas por fecha y hora, forma de pago, punto de venta y vendedor, con exportación a Excel.",
+    // PENDIENTE: confirmar estado.
+    estado: "En producción",
+    tecnologias: ["Node.js", "JavaScript"],
   },
 ];

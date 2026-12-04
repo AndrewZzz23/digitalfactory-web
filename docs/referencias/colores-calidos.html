@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paletas cálidas · Digital Factory</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, "Segoe UI", sans-serif; background: #e9e9e6; color: #1a1a1a; }
+  .intro { max-width: 900px; padding: 40px 48px 8px; }
+  .intro h1 { margin: 0 0 8px; font-size: 32px; }
+  .intro p { margin: 0 0 8px; color: #555; }
+  .indice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .indice a { background: #fff; border: 1px solid #ccc; border-radius: 999px; padding: 6px 14px; color: #1a1a1a; text-decoration: none; font-size: 14px; }
+  .opcion { padding: 40px 48px; }
+  .opcion > h2 { margin: 0; font-size: 24px; }
+  .opcion > p { margin: 4px 0 16px; color: #555; max-width: 820px; }
+  .muestras { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+  .muestra { width: 150px; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid #d6d6d2; font-size: 13px; }
+  .muestra i { display: block; height: 56px; }
+  .muestra div { padding: 8px 10px; }
+  .muestra b { display: block; font-size: 13px; }
+  .muestra code { color: #666; }
+
+  /* Página de prueba: usa solo las variables de cada paleta. */
+  .pagina { max-width: 1240px; border-radius: 14px; overflow: hidden; background: var(--fondo); color: var(--texto); border: 1px solid #ccc; }
+  .nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 40px; background: var(--nav-fondo, var(--fondo)); color: var(--nav-texto, var(--texto)); }
+  .nav b { font-size: 18px; letter-spacing: -.01em; }
+  .nav b span { color: var(--marca); }
+  .nav nav { display: flex; gap: 28px; opacity: .75; font-size: 15px; }
+  .franja { height: 4px; background: var(--degrade); }
+  .boton { display: inline-flex; align-items: center; gap: 10px; background: var(--boton); color: var(--boton-texto); border-radius: 8px; padding: 12px 20px; font-weight: 600; font-size: 15px; text-decoration: none; }
+  .boton.sec { background: transparent; color: inherit; border: 1px solid var(--hero-borde, var(--borde-fuerte)); }
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; padding: 72px 40px 64px; align-items: center; background: var(--hero-fondo, var(--fondo)); color: var(--hero-texto, var(--texto)); }
+  .etiqueta { font: 12px/1 ui-monospace, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--hero-suave, var(--suave)); }
+  .hero h3 { font-size: 52px; line-height: 1.04; letter-spacing: -.025em; margin: 14px 0 16px; font-weight: 650; }
+  .hero h3 em { font-style: normal; background: var(--em); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { font-size: 18px; color: var(--hero-suave, var(--suave)); margin: 0 0 28px; max-width: 480px; }
+  .hero .acciones { display: flex; gap: 12px; }
+  .terminal { background: var(--terminal); color: #E6E6E6; border-radius: 12px; padding: 18px 20px 22px; font: 14px/1.7 ui-monospace, Consolas, monospace; border: 1px solid var(--terminal-borde); box-shadow: 0 24px 48px -24px rgba(0,0,0,.35); position: relative; overflow: hidden; }
+  .terminal::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--degrade); }
+  .terminal .barra { display: flex; gap: 6px; margin-bottom: 14px; }
+  .terminal .barra i { width: 10px; height: 10px; border-radius: 50%; background: #3a3a3a; }
+  .terminal .ok { color: var(--ok); }
+  .terminal .gris { color: #8a8a8a; }
+  .servicios { padding: 56px 40px; background: var(--fondo); color: var(--texto); }
+  .servicios h4 { font-size: 30px; letter-spacing: -.02em; margin: 8px 0 24px; }
+  .bento { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; }
+  .tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: 12px; padding: 22px; min-height: 150px; }
+  .tarjeta b { display: block; font-size: 17px; margin-bottom: 6px; }
+  .tarjeta span { color: var(--suave); font-size: 15px; }
+  .tarjeta .punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--marca); margin-right: 8px; }
+  .tarjeta .chip { display: inline-block; margin-top: 14px; font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--chip); color: var(--chip-texto); }
+  @media (max-width: 900px) { .hero, .bento { grid-template-columns: 1fr; } .nav nav { display: none; } .opcion, .intro { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Paletas cálidas: negro, rojo, naranja y amarillo</h1>
+  <p>Tu combinación en cinco versiones, sobre la misma página de prueba y con la letra provisional del sistema. Todas cumplen el contraste mínimo de lectura (WCAG AA) en textos y botones.</p>
+  <p>Aviso: el negro con amarillo es la marca de Aguialarmas. En la 1 y la 3 el amarillo es solo un toque dentro del degradé; la 4 y la 5 no usan fondo negro.</p>
+  <div class="indice" id="indice"></div>
+</div>
+<div id="opciones"></div>
+<script>
+const fuego = "linear-gradient(90deg, #E5180B, #FF6A00 55%, #FFC400)";
+const opciones = [
+  { id: "fuego-negro", nombre: "1 · Fuego sobre negro", desc: "Todo el sitio oscuro, con el rojo, el naranja y el amarillo como degradé. La versión más fuerte y directa de tu combinación.",
+    muestras: [["Fondo", "#0A0A0A"], ["Tarjetas", "#151515"], ["Texto", "#F5F5F5"], ["Rojo", "#E5180B"], ["Naranja (botón)", "#FF6A00"], ["Amarillo", "#FFC400"]],
+    vars: { "--fondo": "#0A0A0A", "--superficie": "#151515", "--texto": "#F5F5F5", "--suave": "#A3A3A3", "--borde": "#262626", "--borde-fuerte": "#3A3A3A",
+      "--marca": "#FF6A00", "--degrade": fuego, "--em": fuego, "--boton": "#FF6A00", "--boton-texto": "#0A0A0A", "--ok": "#FFC400",
+      "--terminal": "#121212", "--terminal-borde": "#2A2A2A", "--chip": "#2A1608", "--chip-texto": "#FFB070" } },
+  { id: "claro-fuego", nombre: "2 · Claro con acento fuego", desc: "Mantiene el sitio claro de Vercel que te gustó. El rojo-naranja va en botones y en lo importante, y el degradé completo solo en detalles (la franja bajo el menú, el titular).",
+    muestras: [["Fondo", "#FAFAFA"], ["Texto", "#0A0A0A"], ["Texto suave", "#5E5E5E"], ["Rojo-naranja (botón)", "#D93A0B"], ["Naranja", "#FF6A00"], ["Amarillo", "#FFC400"]],
+    vars: { "--fondo": "#FAFAFA", "--superficie": "#FFFFFF", "--texto": "#0A0A0A", "--suave": "#5E5E5E", "--borde": "#EAEAEA", "--borde-fuerte": "#CFCFCF",
+      "--marca": "#D93A0B", "--degrade": fuego, "--em": "linear-gradient(90deg, #C8160A, #D93A0B 60%, #E06A00)", "--boton": "#D93A0B", "--boton-texto": "#FFFFFF", "--ok": "#FFC400",
+      "--terminal": "#0A0A0A", "--terminal-borde": "#222", "--chip": "#FFF1E8", "--chip-texto": "#A62C08" } },
+  { id: "portada-fuego", nombre: "3 · Claro con portada oscura de fuego", desc: "El cuerpo del sitio es claro y la portada es negra con el degradé encendido, al estilo de Resend y Oxide. Combina tu gusto por lo oscuro y técnico con la lectura cómoda en lo claro.",
+    muestras: [["Fondo", "#FAFAFA"], ["Portada", "#0A0A0A"], ["Texto", "#0A0A0A"], ["Rojo", "#E5180B"], ["Naranja (botón)", "#FF6A00"], ["Amarillo", "#FFC400"]],
+    vars: { "--fondo": "#FAFAFA", "--superficie": "#FFFFFF", "--texto": "#0A0A0A", "--suave": "#5E5E5E", "--borde": "#EAEAEA", "--borde-fuerte": "#CFCFCF",
+      "--nav-fondo": "#0A0A0A", "--nav-texto": "#F5F5F5", "--hero-fondo": "#0A0A0A", "--hero-texto": "#F5F5F5", "--hero-suave": "#A3A3A3", "--hero-borde": "#3A3A3A",
+      "--marca": "#FF6A00", "--degrade": fuego, "--em": fuego, "--boton": "#FF6A00", "--boton-texto": "#0A0A0A", "--ok": "#FFC400",
+      "--terminal": "#141414", "--terminal-borde": "#2A2A2A", "--chip": "#FFF1E8", "--chip-texto": "#A62C08" } },
+  { id: "marino-fuego", nombre: "4 · Azul marino con fuego", desc: "La segunda paleta de tu imagen: el negro se cambia por azul marino profundo. Sigue siendo tu combinación, pero se aleja de la marca de Aguialarmas y se siente más corporativa.",
+    muestras: [["Portada", "#001233"], ["Fondo", "#FBFAF7"], ["Texto", "#0B1426"], ["Rojo", "#C00000"], ["Naranja (botón)", "#FF5400"], ["Amarillo", "#FFBD00"]],
+    vars: { "--fondo": "#FBFAF7", "--superficie": "#FFFFFF", "--texto": "#0B1426", "--suave": "#55607A", "--borde": "#E6E4DE", "--borde-fuerte": "#C9CCD4",
+      "--nav-fondo": "#001233", "--nav-texto": "#F2F4F8", "--hero-fondo": "#001233", "--hero-texto": "#F2F4F8", "--hero-suave": "#A9B4CC", "--hero-borde": "#2A3D66",
+      "--marca": "#FF5400", "--degrade": "linear-gradient(90deg, #C00000, #FF5400 55%, #FFBD00)", "--em": "linear-gradient(90deg, #FF3B2E, #FF5400 50%, #FFBD00)",
+      "--boton": "#FF5400", "--boton-texto": "#001233", "--ok": "#FFBD00", "--terminal": "#0A1D45", "--terminal-borde": "#1F3566", "--chip": "#FFF0E6", "--chip-texto": "#A33600" } },
+  { id: "vino-coral", nombre: "5 · Vino, coral y ámbar", desc: "La versión cálida y suave (la de abajo a la izquierda en tu imagen): fondo hueso, vino oscuro en vez de negro, coral, ámbar y amarillo. Más cercana y menos agresiva.",
+    muestras: [["Fondo", "#F7F7F2"], ["Vino (portada)", "#3B1B1F"], ["Texto", "#24110F"], ["Coral (botón)", "#E04A31"], ["Ámbar", "#E8A023"], ["Amarillo", "#F2C42B"]],
+    vars: { "--fondo": "#F7F7F2", "--superficie": "#FFFFFF", "--texto": "#24110F", "--suave": "#6B5A57", "--borde": "#E7E3DA", "--borde-fuerte": "#CFC8BC",
+      "--nav-fondo": "#3B1B1F", "--nav-texto": "#F7F0EA", "--hero-fondo": "#3B1B1F", "--hero-texto": "#F7F0EA", "--hero-suave": "#D3BDB6", "--hero-borde": "#6A3A40",
+      "--marca": "#E04A31", "--degrade": "linear-gradient(90deg, #E04A31, #E8A023 55%, #F2C42B)", "--em": "linear-gradient(90deg, #FF6B4F, #E8A023 55%, #F2C42B)",
+      "--boton": "#E04A31", "--boton-texto": "#1A0A0C", "--ok": "#F2C42B", "--terminal": "#2A1215", "--terminal-borde": "#4A2A2E", "--chip": "#FBE9E3", "--chip-texto": "#9A2F1C" } },
+];
+const pagina = `
+  <div class="pagina">
+    <div class="nav"><b>Digital<span>Factory</span></b><nav><span>Servicios</span><span>Proyectos</span><span>Cómo trabajo</span><span>Contacto</span></nav><a class="boton" href="#">Escribir por WhatsApp</a></div>
+    <div class="franja"></div>
+    <section class="hero">
+      <div>
+        <div class="etiqueta">Software e infraestructura · Colombia</div>
+        <h3>Su sistema, su red y su servidor. <em>Un solo responsable.</em></h3>
+        <p>Desarrollo a la medida, bots de WhatsApp, servidores, redes, escritorios remotos y puntos POS para empresas con oficina.</p>
+        <div class="acciones"><a class="boton" href="#">Escribir por WhatsApp</a><a class="boton sec" href="#">Ver proyectos</a></div>
+      </div>
+      <div class="terminal">
+        <div class="barra"><i></i><i></i><i></i></div>
+        <div class="gris">$ diagnostico --oficina</div>
+        <div><span class="ok">✓</span> Servidor SQL Server en línea</div>
+        <div><span class="ok">✓</span> Copia de seguridad: hoy 02:00</div>
+        <div><span class="ok">✓</span> 3 sedes conectadas por escritorio remoto</div>
+        <div><span class="ok">✓</span> Bot de pedidos respondiendo</div>
+        <div class="gris">_</div>
+      </div>
+    </section>
+    <section class="servicios">
+      <div class="etiqueta">Servicios</div>
+      <h4>Lo que se le resuelve a su empresa</h4>
+      <div class="bento">
+        <div class="tarjeta"><b><span class="punto"></span>Software a la medida</b><span>Aplicaciones web, móviles y de escritorio. Mantenimiento de Visual FoxPro.</span><br><span class="chip">En producción</span></div>
+        <div class="tarjeta"><b>Bots de WhatsApp</b><span>Pedidos, citas y clientes en un CRM.</span></div>
+        <div class="tarjeta"><b>Servidores</b><span>Windows Server, SQL Server y copias automáticas.</span></div>
+      </div>
+    </section>
+  </div>`;
+const cont = document.getElementById("opciones");
+const indice = document.getElementById("indice");
+for (const o of opciones) {
+  indice.insertAdjacentHTML("beforeend", `<a href="#${o.id}">${o.nombre}</a>`);
+  const estilo = Object.entries(o.vars).map(([k, v]) => `${k}:${v}`).join(";");
+  cont.insertAdjacentHTML("beforeend", `
+    <section class="opcion" id="${o.id}" style="${estilo}">
+      <h2>${o.nombre}</h2><p>${o.desc}</p>
+      <div class="muestras">${o.muestras.map(([n, c]) => `<div class="muestra"><i style="background:${c}"></i><div><b>${n}</b><code>${c}</code></div></div>`).join("")}</div>
+      ${pagina}
+    </section>`);
+}
+</script>
+</body>
+</html>
