@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+capturas/
+.env
+.env.*
+.DS_Store
+.taste-skill/

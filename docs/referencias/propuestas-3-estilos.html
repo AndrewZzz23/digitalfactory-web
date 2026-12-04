@@ -1,0 +1,180 @@
+<title>Propuestas Digital Factory</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: three directions for a tech-services site, judged side by side
+   IDEA each proposal is a real first screen inside a browser frame
+   PICTURE per proposal: conveyor belt of services / network map / WhatsApp bot chat
+   COLOUR page neutral white/black; each mockup carries its own palette
+   TYPE page Inter; mockups use their own pairs
+   LAYOUT stacked proposals, mockup left + notes right on laptop, stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f2f2f2);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#e3e3e3,#2c2c2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+.lead{color:var(--mut);max-width:62ch;margin:0}
+.prop{display:grid;gap:28px;padding-block:36px;border-top:1px solid var(--line)}
+@media(min-width:960px){.prop{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:start}}
+.prop h2{font-size:28px;line-height:1.1;letter-spacing:-.01em;margin:0 0 8px}
+.prop p{margin:0 0 14px}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.sw span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.sw i{width:22px;height:22px;border-radius:4px;border:1px solid var(--line);display:inline-block}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:#ffd84d;color:#141414;margin-bottom:10px}
+ul.p{margin:0;padding-left:18px;color:var(--mut)}
+/* browser frame */
+.frame{border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.10)}
+.bar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:light-dark(#f1f1f1,#222)}
+.bar b{width:9px;height:9px;border-radius:50%;background:light-dark(#cfcfcf,#444)}
+.bar em{font-style:normal;font-size:12px;color:var(--mut);margin-left:10px;background:light-dark(#fff,#161616);padding:2px 10px;border-radius:6px}
+.site{color-scheme:light}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px;flex-wrap:wrap}
+.nav nav{display:flex;gap:16px;font-size:13px;flex-wrap:wrap}
+.hero{display:grid;gap:18px;padding:18px 22px 26px}
+@media(min-width:620px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center}}
+.hero h3{margin:0 0 10px;line-height:1.02;letter-spacing:-.02em}
+.hero p{margin:0 0 16px;font-size:15px}
+.btn{display:inline-block;padding:10px 16px;font-weight:600;font-size:14px;text-decoration:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 22px 22px}
+.chips span{font-size:12px;padding:5px 10px}
+/* A: fábrica */
+.a{background:#fff;color:#141414;font-family:"Instrument Sans",sans-serif}
+.a .logo{font:800 22px "Sofia Sans Condensed",sans-serif;letter-spacing:-.01em}
+.a .logo span{color:#ff4a1c}
+.a h3{font:800 clamp(34px,5vw,52px)/1 "Sofia Sans Condensed",sans-serif;text-transform:none}
+.a .btn{background:#ff4a1c;color:#fff;border-radius:4px}
+.a .chips span{border:1.5px solid #141414;border-radius:4px;font-weight:600}
+.a .belt{background:#141414}
+/* B: corporativo */
+.b{background:#fff;color:#0f1a2b;font-family:Inter,sans-serif}
+.b .logo{font:700 20px "Space Grotesk",sans-serif}
+.b .logo span{color:#1d4ed8}
+.b h3{font:700 clamp(30px,4.4vw,44px)/1.05 "Space Grotesk",sans-serif}
+.b .btn{background:#1d4ed8;color:#fff;border-radius:8px}
+.b .chips span{background:#eef2ff;color:#1d3aa8;border-radius:99px;font-weight:600}
+/* C: azul cielo */
+.c{background:#4fb3e8;color:#10223a;font-family:Inter,sans-serif}
+.c .logo{font:700 21px Outfit,sans-serif}
+.c h3{font:700 clamp(32px,4.6vw,48px)/1.02 Outfit,sans-serif}
+.c .btn{background:#10223a;color:#fff;border-radius:99px}
+.c .btn.alt{background:#ff7a1a;color:#10223a}
+.c .chips span{background:#fff;border-radius:99px;font-weight:600}
+.chat{background:#efe7dc;border-radius:16px;padding:12px;display:grid;gap:8px;font-size:13px;max-width:320px;justify-self:center;width:100%;box-shadow:0 8px 0 #10223a}
+.chat .h{background:#075e54;color:#fff;margin:-12px -12px 4px;padding:10px 12px;border-radius:16px 16px 0 0;font-weight:600}
+.chat div{padding:7px 10px;border-radius:8px;max-width:85%}
+.chat .in{background:#fff;justify-self:start}
+.chat .out{background:#d9fdd3;justify-self:end}
+.end{color:var(--mut);font-size:14px}
+</style>
+
+<div class="band">
+  <h1>Tres caras para digitalfactory.com.co</h1>
+  <p class="lead">Mismo contenido, tres estilos. Elige una (o mezcla: "la 1 con los colores de la 2") y armo el sitio completo. Textos y números son de ejemplo.</p>
+
+  <!-- A -->
+  <section class="prop">
+    <div class="frame">
+      <div class="bar"><b></b><b></b><b></b><em>digitalfactory.com.co</em></div>
+      <div class="site a">
+        <div class="nav"><div class="logo">DIGITAL<span>FACTORY</span></div><nav><span>Servicios</span><span>Proyectos</span><span>Contacto</span></nav></div>
+        <div class="hero">
+          <div>
+            <h3>Fabricamos el software y la tecnología de tu negocio</h3>
+            <p>Desarrollo a la medida, redes, servidores, puntos POS y bots de WhatsApp. Un solo equipo, de la idea a la instalación.</p>
+            <a class="btn" href="#">Escríbenos por WhatsApp</a>
+          </div>
+          <svg viewBox="0 0 360 230" role="img" aria-label="Banda transportadora con cajas de servicios">
+            <rect x="0" y="150" width="360" height="22" rx="11" fill="#141414"/>
+            <g fill="#3a3a3a"><circle cx="20" cy="161" r="7"/><circle cx="80" cy="161" r="7"/><circle cx="140" cy="161" r="7"/><circle cx="200" cy="161" r="7"/><circle cx="260" cy="161" r="7"/><circle cx="320" cy="161" r="7"/></g>
+            <rect x="40" y="172" width="12" height="50" fill="#141414"/><rect x="308" y="172" width="12" height="50" fill="#141414"/>
+            <g font-family="Sofia Sans Condensed" font-weight="800" font-size="15" text-anchor="middle">
+              <rect x="18" y="98" width="74" height="52" fill="#ff4a1c"/><rect x="18" y="98" width="74" height="10" fill="#d93a10"/><text x="55" y="135" fill="#fff">SOFTWARE</text>
+              <rect x="104" y="108" width="66" height="42" fill="#141414"/><text x="137" y="135" fill="#fff">REDES</text>
+              <rect x="182" y="90" width="70" height="60" fill="#fff" stroke="#141414" stroke-width="3"/><text x="217" y="126" fill="#141414">POS</text>
+              <rect x="264" y="104" width="78" height="46" fill="#ff4a1c"/><rect x="264" y="104" width="78" height="9" fill="#d93a10"/><text x="303" y="134" fill="#fff">BOTS</text>
+            </g>
+            <path d="M150 20h60v40h-60z" fill="#141414"/><rect x="172" y="60" width="16" height="22" fill="#141414"/><path d="M164 82h32l-6 10h-20z" fill="#ff4a1c"/>
+          </svg>
+        </div>
+        <div class="chips"><span>Apps web</span><span>Apps móviles</span><span>Escritorio</span><span>Servidores</span><span>Escritorio remoto</span><span>Redes</span><span>POS</span><span>Bots WhatsApp</span></div>
+      </div>
+    </div>
+    <div>
+      <span class="tag">Mi recomendación</span>
+      <h2>1 · Fábrica</h2>
+      <p>Juega con el nombre: una línea de producción donde cada caja es un servicio. Blanco, negro y un naranja rojizo fuerte. Letra alta y condensada, como rotulación industrial.</p>
+      <div class="sw"><span><i style="background:#fff"></i>Blanco</span><span><i style="background:#141414"></i>Negro</span><span><i style="background:#ff4a1c"></i>Naranja #FF4A1C</span></div>
+      <ul class="p"><li>Se recuerda y se distingue de la competencia</li><li>El nombre "Factory" cobra sentido</li><li>Modo oscuro natural (negro de fondo)</li></ul>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section class="prop">
+    <div class="frame">
+      <div class="bar"><b></b><b></b><b></b><em>digitalfactory.com.co</em></div>
+      <div class="site b">
+        <div class="nav"><div class="logo">digital<span>factory</span></div><nav><span>Servicios</span><span>Proyectos</span><span>Contacto</span></nav></div>
+        <div class="hero">
+          <div>
+            <h3>Tecnología que funciona para tu empresa</h3>
+            <p>Software a la medida, infraestructura y soporte. Montamos tus servidores, tu red y tus puntos de venta, y desarrollamos las apps que necesitas.</p>
+            <a class="btn" href="#">Cotiza tu proyecto</a>
+          </div>
+          <svg viewBox="0 0 360 230" role="img" aria-label="Mapa de red conectando servidor, POS, oficina y móvil">
+            <g stroke="#c7d2fe" stroke-width="3" fill="none"><path d="M180 115L70 50M180 115L290 50M180 115L70 185M180 115L290 185"/></g>
+            <circle cx="180" cy="115" r="38" fill="#1d4ed8"/><g fill="#fff"><rect x="162" y="98" width="36" height="9" rx="2"/><rect x="162" y="111" width="36" height="9" rx="2"/><rect x="162" y="124" width="36" height="9" rx="2"/></g>
+            <g font-family="Inter" font-size="12" font-weight="600" fill="#0f1a2b" text-anchor="middle">
+              <rect x="40" y="26" width="60" height="44" rx="8" fill="#eef2ff"/><rect x="54" y="34" width="32" height="20" rx="2" fill="#1d4ed8"/><text x="70" y="88">Oficina</text>
+              <rect x="260" y="26" width="60" height="44" rx="8" fill="#eef2ff"/><rect x="278" y="32" width="24" height="30" rx="3" fill="#0f1a2b"/><rect x="282" y="36" width="16" height="10" fill="#7dd3fc"/><text x="290" y="88">POS</text>
+              <rect x="40" y="160" width="60" height="44" rx="8" fill="#eef2ff"/><rect x="62" y="165" width="16" height="32" rx="3" fill="#0f1a2b"/><text x="70" y="222">App móvil</text>
+              <rect x="260" y="160" width="60" height="44" rx="8" fill="#eef2ff"/><circle cx="290" cy="182" r="11" fill="#22c55e"/><text x="290" y="222">WhatsApp</text>
+            </g>
+          </svg>
+        </div>
+        <div class="chips"><span>Apps web</span><span>Apps móviles</span><span>Escritorio</span><span>Servidores</span><span>Escritorio remoto</span><span>Redes</span><span>POS</span><span>Bots WhatsApp</span></div>
+      </div>
+    </div>
+    <div>
+      <h2>2 · Corporativo</h2>
+      <p>Sobrio y confiable, pensado para gerentes y empresas medianas. Blanco con un azul serio y un mapa de red que conecta todo lo que haces.</p>
+      <div class="sw"><span><i style="background:#fff"></i>Blanco</span><span><i style="background:#0f1a2b"></i>Tinta #0F1A2B</span><span><i style="background:#1d4ed8"></i>Azul #1D4ED8</span></div>
+      <ul class="p"><li>Transmite seriedad, cero riesgo</li><li>Se parece a muchas otras empresas de TI</li></ul>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section class="prop">
+    <div class="frame">
+      <div class="bar"><b></b><b></b><b></b><em>digitalfactory.com.co</em></div>
+      <div class="site c">
+        <div class="nav"><div class="logo">Digital Factory</div><nav><span>Servicios</span><span>Proyectos</span><span>Contacto</span></nav></div>
+        <div class="hero">
+          <div>
+            <h3>Tu negocio, atendiendo solo por WhatsApp</h3>
+            <p>Bots, apps y sistemas que trabajan por ti. Y si necesitas red, servidor o POS, también lo instalamos.</p>
+            <a class="btn" href="#">Hablemos</a> <a class="btn alt" href="#">Ver servicios</a>
+          </div>
+          <div class="chat">
+            <div class="h">Lácteos La Finca · bot</div>
+            <div class="in">Hola 👋 ¿Qué deseas pedir hoy?</div>
+            <div class="out">2 bolsas de leche y un queso</div>
+            <div class="in">Listo. Total $14.500. ¿Lo enviamos a la dirección de siempre?</div>
+            <div class="out">Sí, gracias</div>
+          </div>
+        </div>
+        <div class="chips"><span>Bots WhatsApp</span><span>Apps web</span><span>Apps móviles</span><span>Escritorio</span><span>Servidores</span><span>Redes</span><span>POS</span></div>
+      </div>
+    </div>
+    <div>
+      <h2>3 · Cielo</h2>
+      <p>Cercano y fresco, para comercios y emprendedores. Fondo azul cielo, tinta oscura y un naranja para destacar. El protagonista es un bot de WhatsApp funcionando.</p>
+      <div class="sw"><span><i style="background:#4fb3e8"></i>Cielo #4FB3E8</span><span><i style="background:#10223a"></i>Tinta #10223A</span><span><i style="background:#ff7a1a"></i>Naranja #FF7A1A</span></div>
+      <ul class="p"><li>Muy vendedor para pymes</li><li>Pone los bots por delante de redes y servidores</li></ul>
+    </div>
+  </section>
+
+  <p class="end">Lo que vi en tu GitHub para la sección de proyectos: bot de WhatsApp con CRM (lácteos), BarberHub (citas + recordatorios por WhatsApp), Tazk (gestor de tareas multi-empresa) y el sistema de órdenes de trabajo e inventario para una empresa de seguridad.</p>
+</div>
