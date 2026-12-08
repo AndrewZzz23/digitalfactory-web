@@ -272,6 +272,7 @@ async function panel(enSitio) {
   const pend = [];
   for (const p of d.prods) {
     const ofs = d.ofs.filter(o => o.producto_id === p.id), st = estadoDe(p, d.rs);
+    p.imagen ||= d.rs.find(r => r.producto_id === p.id && r.detalle?._imagen)?.detalle._imagen;
     const el = document.createElement("section"); el.className = "card"; el.dataset.id = p.id; el.innerHTML = cardHTML(p, ofs, st);
     g.appendChild(el); pend.push([el, p, ofs]); ultimo[p.id] = st.fin?.id;
   }
@@ -289,7 +290,7 @@ async function tick() {
   if (view !== "panel" || !P || document.hidden) return vigilar();
   try {
     const [prods, rs] = await Promise.all([
-      db.from("productos").select("id,ultima_revision,intervalo_min,activo,imagen").eq("activo", true).then(r => r.error ? db.from("productos").select("id,ultima_revision,intervalo_min,activo").eq("activo", true).then(must) : r.data),
+      db.from("productos").select("id,ultima_revision,intervalo_min,activo").eq("activo", true).then(must),
       db.from("rondas").select("id,producto_id,inicio,fin,estado,detalle").order("inicio", { ascending: false }).limit(60).then(must)]);
     P.rs = rs.concat(P.rs.filter(r => !rs.some(x => x.id === r.id)));
     let cambio = false;
