@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Monitor de precios</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root { --bg:#f6f5f2; --card:#fff; --ink:#1d1d1f; --mute:#6e6e73; --line:#e7e5df; --good:#1a7f45; --accent:#1f6fd1; --bad:#c0392b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141414; --card:#1e1e1f; --ink:#f2f2f2; --mute:#a0a0a5; --line:#2e2e30; --good:#4cc283; --accent:#6aa5ff; --bad:#ff7b6b; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:18px; padding:16px 28px; border-bottom:1px solid var(--line); background:var(--card); position:sticky; top:0; z-index:5; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:19px; letter-spacing:-.02em; margin-right:auto; }
+  nav { display:flex; gap:4px; flex-wrap:wrap; }
+  nav button { font:inherit; font-size:14px; border:0; background:transparent; color:var(--mute); padding:7px 12px; border-radius:8px; cursor:pointer; }
+  nav button.on { background:var(--bg); color:var(--ink); font-weight:600; }
+  main { padding:22px 28px 60px; max-width:1400px; margin:0 auto; }
+  .btn { font:inherit; font-size:13.5px; font-weight:600; border:0; border-radius:8px; padding:8px 14px; background:var(--accent); color:#fff; cursor:pointer; }
+  .btn.ghost { background:transparent; color:var(--accent); border:1px solid var(--line); }
+  .btn.danger { background:transparent; color:var(--bad); border:1px solid var(--line); }
+  .btn.sm { padding:5px 10px; font-size:12.5px; }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .muted { color:var(--mute); font-size:13px; }
+  .grid { display:grid; gap:18px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 560px), 1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; }
+  .top { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; }
+  .top h2 { margin:0 0 3px; font-size:17px; }
+  .big { font-size:28px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; text-align:right; }
+  .how { color:var(--good); font-weight:600; font-size:12px; display:block; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+  .bar { height:6px; background:var(--line); border-radius:9px; overflow:hidden; margin-top:12px; } .bar i { display:block; height:100%; background:var(--good); }
+  .chart { height:170px; margin:12px 0 6px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th { text-align:left; font-weight:600; color:var(--mute); font-size:12px; padding:7px 6px; border-bottom:1px solid var(--line); }
+  td { padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr:last-child td { border-bottom:0; }
+  td.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  td a { color:var(--ink); text-decoration:none; } td a:hover { color:var(--accent); text-decoration:underline; }
+  .strike { text-decoration:line-through; color:var(--mute); font-size:12px; display:block; }
+  .pill { display:inline-block; font-size:11.5px; padding:2px 8px; border-radius:99px; background:var(--line); margin:1px 2px 1px 0; }
+  .pill.ok { background:color-mix(in srgb, var(--good) 18%, transparent); color:var(--good); }
+  .pill.bad { background:color-mix(in srgb, var(--bad) 18%, transparent); color:var(--bad); }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:12px; flex-wrap:wrap; }
+  .toolbar h2 { margin:0; font-size:20px; }
+  dialog { border:1px solid var(--line); border-radius:14px; background:var(--card); color:var(--ink); padding:22px; width:min(680px, 94vw); }
+  dialog::backdrop { background:rgba(0,0,0,.45); }
+  form.f { display:grid; grid-template-columns:repeat(2, 1fr); gap:12px 14px; }
+  form.f label { display:flex; flex-direction:column; gap:4px; font-size:12.5px; color:var(--mute); }
+  form.f .full { grid-column:1 / -1; }
+  input, select { font:inherit; font-size:14px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); }
+  .checks { display:flex; flex-wrap:wrap; gap:8px 16px; } .checks label { flex-direction:row !important; align-items:center; color:var(--ink) !important; }
+  .err { color:var(--bad); font-size:13px; min-height:18px; }
+  #login { max-width:360px; margin:12vh auto; }
+  #login h1 { font-size:22px; margin:0 0 4px; }
+  .empty { color:var(--mute); padding:20px 0; }
+  details summary { cursor:pointer; color:var(--accent); font-size:13px; padding:6px 0 0; }
+  @media (max-width:600px) { form.f { grid-template-columns:1fr; } main { padding:16px; } header { padding:12px 16px; } }
+</style>
+</head>
+<body>
+<div id="login" class="card" hidden>
+  <h1>Monitor de precios</h1><p class="muted">Inicia sesión para continuar</p>
+  <form id="lf" style="display:flex;flex-direction:column;gap:10px">
+    <input name="email" type="email" placeholder="Correo" required autocomplete="email">
+    <input name="password" type="password" placeholder="Contraseña" required autocomplete="current-password">
+    <button class="btn">Entrar</button><div class="err" id="lerr"></div>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <h1>📉 Monitor de precios</h1>
+    <nav id="nav">
+      <button data-v="panel" class="on">Panel</button>
+      <button data-v="productos">Productos</button>
+      <button data-v="especialidades">Especialidades</button>
+      <button data-v="historial">Historial</button>
+    </nav>
+    <button class="btn ghost sm" id="logout">Salir</button>
+  </header>
+  <main id="view"></main>
+</div>
+
+<dialog id="dlg"><div id="dlgbody"></div></dialog>
+
+<script>
+const SUPABASE_URL = "https://neurqxpsjaukxavtczfd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_wWA-sz_NxIw3EpyVf6Omkg_HP3iilx-";
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const STORES = ["Mercado Libre", "Falabella", "Éxito", "Alkosto", "Alkomprar"];
+const COLORS = {"Mercado Libre":"#d4a900", "Falabella":"#3f9b3a", "Éxito":"#d6452f", "Alkosto":"#1f6fd1", "Alkomprar":"#8a3fc4"};
+const INTERVALS = [[30,"Cada 30 min"],[60,"Cada hora"],[180,"Cada 3 horas"],[360,"Cada 6 horas"],[720,"Cada 12 horas"],[1440,"Una vez al día"]];
+const $ = s => document.querySelector(s);
+const fmt = n => n == null ? "—" : "$" + Math.round(n).toLocaleString("es-CO");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ago = d => { if (!d) return "nunca"; const m = Math.round((Date.now() - new Date(d)) / 60000);
+  return m < 1 ? "hace un momento" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m/60)} h` : new Date(d).toLocaleString("es-CO"); };
+const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+let charts = [], view = "panel";
+const must = ({data, error}) => { if (error) throw new Error(error.message); return data; };
+
+// ---------- sesión
+async function boot() {
+  const { data: { session } } = await db.auth.getSession();
+  $("#login").hidden = !!session; $("#app").hidden = !session;
+  if (session) render();
+}
+$("#lf").onsubmit = async e => {
+  e.preventDefault(); const f = new FormData(e.target);
+  const { error } = await db.auth.signInWithPassword({ email: f.get("email"), password: f.get("password") });
+  $("#lerr").textContent = error ? "Correo o contraseña incorrectos" : ""; if (!error) boot();
+};
+$("#logout").onclick = async () => { await db.auth.signOut(); boot(); };
+$("#nav").onclick = e => { const b = e.target.closest("button"); if (!b) return; view = b.dataset.v;
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b)); render(); };
+
+async function render() {
+  charts.forEach(c => c.destroy()); charts = [];
+  $("#view").innerHTML = '<p class="muted">Cargando…</p>';
+  try { await ({ panel, productos, especialidades, historial })[view](); }
+  catch (err) { $("#view").innerHTML = `<p class="err">Error: ${esc(err.message)}</p>`; }
+}
+
+// ---------- panel
+async function panel() {
+  const prods = must(await db.from("productos").select("*, especialidades(nombre)").eq("activo", true).order("nombre"));
+  if (!prods.length) { $("#view").innerHTML = '<p class="empty">No hay productos activos. Agrégalos en la pestaña Productos.</p>'; return; }
+  $("#view").innerHTML = '<div class="grid" id="g"></div>';
+  for (const p of prods) {
+    const ofs = must(await db.from("ofertas").select("ronda_id,tienda,titulo,url,precio,precio_tachado,precio_cupon,tarjeta_nombre,tarjeta_precio,tu_precio,como,ts")
+      .eq("producto_id", p.id).order("ts", { ascending: false }).limit(3000));
+    const el = document.createElement("section"); el.className = "card"; $("#g").appendChild(el);
+    const head = `<div class="top"><div><h2>${esc(p.nombre)}</h2>
+        <div class="muted">${esc(p.especialidad?.nombre || p.especialidades?.nombre || "")} · revisado ${ago(p.ultima_revision)}</div></div>`;
+    if (!ofs.length) { el.innerHTML = head + `<div><button class="btn sm ghost" data-now="${p.id}">Revisar ahora</button></div></div><p class="empty">Sin datos todavía: el PC lo revisa en los próximos minutos.</p>`; continue; }
+    const last = Math.max(...ofs.map(o => o.ronda_id)), seen = new Set();
+    const cur = ofs.filter(o => o.ronda_id === last).sort((a, b) => a.tu_precio - b.tu_precio)
+      .filter(o => { const k = o.tienda + "|" + o.titulo.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+    const b = cur[0], hmin = Math.min(...ofs.map(o => o.tu_precio));
+    const tgt = p.objetivo ? `<div class="bar"><i style="width:${Math.min(100, p.objetivo / b.tu_precio * 100)}%"></i></div>
+      <div class="row muted" style="justify-content:space-between;margin-top:4px"><span>Objetivo ${fmt(p.objetivo)}</span><span>${b.tu_precio <= p.objetivo ? "✅ ¡Alcanzado!" : "faltan " + fmt(b.tu_precio - p.objetivo)}</span></div>` : "";
+    const rows = cur.map((o, i) => `<tr${i >= 6 ? ' class="more" hidden' : ""}>
+      <td><span class="dot" style="background:${COLORS[o.tienda] || "#888"}"></span>${esc(o.tienda)}</td>
+      <td><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.titulo)}</a></td>
+      <td class="n">${o.precio_tachado ? `<span class="strike">${fmt(o.precio_tachado)}</span>` : ""}${fmt(o.precio)}</td>
+      <td class="n"><b>${fmt(o.tu_precio)}</b>${o.como && o.como !== "precio" ? `<span class="how">${esc(o.como)}</span>` : ""}</td></tr>`).join("");
+    el.innerHTML = head + `<div><div class="big">${fmt(b.tu_precio)}</div>
+        <div class="muted" style="text-align:right"><span class="dot" style="background:${COLORS[b.tienda]}"></span>${esc(b.tienda)}${b.como !== "precio" ? " · " + esc(b.como) : ""}</div></div></div>
+      ${tgt}<div class="muted" style="margin-top:6px">Mínimo histórico: ${fmt(hmin)}</div>
+      <div class="chart"><canvas></canvas></div>
+      <table><thead><tr><th>Tienda</th><th>Producto</th><th style="text-align:right">Precio</th><th style="text-align:right">Para ti</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="row" style="justify-content:space-between;margin-top:8px">
+        ${cur.length > 6 ? `<details><summary>Ver ${cur.length - 6} opciones más</summary></details>` : "<span></span>"}
+        <button class="btn sm ghost" data-now="${p.id}">Revisar ahora</button></div>`;
+    const det = el.querySelector("details");
+    if (det) det.ontoggle = () => el.querySelectorAll("tr.more").forEach(r => r.hidden = !det.open);
+    // historial: mínimo por tienda en cada ronda
+    const byStore = {};
+    for (const o of ofs) { const k = o.tienda, r = o.ronda_id; byStore[k] ??= {}; const cur = byStore[k][r];
+      if (!cur || o.tu_precio < cur.y) byStore[k][r] = { x: o.ts, y: o.tu_precio }; }
+    const lbl = d => new Date(d).toLocaleString("es-CO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+    const ds = Object.entries(byStore).map(([s, m]) => ({ label: s, data: Object.values(m).sort((a, b) => a.x.localeCompare(b.x)).map(p => ({ x: lbl(p.x), y: p.y })),
+      borderColor: COLORS[s], backgroundColor: COLORS[s], tension: .25, pointRadius: 2, borderWidth: 2 }));
+    const labels = [...new Set(Object.values(byStore).flatMap(m => Object.values(m)).sort((a, b) => a.x.localeCompare(b.x)).map(p => lbl(p.x)))];
+    charts.push(new Chart(el.querySelector("canvas"), { type: "line", data: { labels, datasets: ds },
+      options: { maintainAspectRatio: false, interaction: { mode: "nearest", intersect: false },
+        plugins: { legend: { position: "bottom", labels: { boxWidth: 10, color: dark ? "#ccc" : "#444" } }, tooltip: { callbacks: { label: c => c.dataset.label + ": " + fmt(c.parsed.y) } } },
+        scales: { x: { ticks: { maxTicksLimit: 6, color: dark ? "#999" : "#666" }, grid: { display: false } },
+                  y: { ticks: { callback: v => fmt(v), color: dark ? "#999" : "#666" }, grid: { color: dark ? "#2a2a2a" : "#eee" } } } } }));
+  }
+  document.querySelectorAll("[data-now]").forEach(btn => btn.onclick = async () => {
+    btn.disabled = true; must(await db.from("productos").update({ ultima_revision: null }).eq("id", btn.dataset.now));
+    btn.textContent = "En cola: el PC lo revisa en ≤ 15 min"; });
+}
+
+// ---------- productos
+async function productos() {
+  const [prods, esps] = await Promise.all([
+    db.from("productos").select("*, especialidades(nombre)").order("nombre").then(must),
+    db.from("especialidades").select("*").order("nombre").then(must)]);
+  const iv = m => (INTERVALS.find(i => i[0] === m) || [m, `Cada ${m} min`])[1];
+  $("#view").innerHTML = `<div class="toolbar"><h2>Productos</h2><button class="btn" id="new">+ Agregar producto</button></div>
+    <div class="card" style="padding:6px 14px">${prods.length ? `<table><thead><tr><th>Producto</th><th>Especialidad</th><th>Filtros</th><th>Intervalo</th><th>Estado</th><th></th></tr></thead><tbody>
+    ${prods.map(p => `<tr><td><b>${esc(p.nombre)}</b><div class="muted">“${esc(p.q)}”</div></td>
+      <td>${esc(p.especialidades?.nombre)}</td>
+      <td>${[p.referencia && "ref " + p.referencia, p.marca && "marca " + p.marca, p.precio_min && "mín " + fmt(p.precio_min), p.precio_max && "máx " + fmt(p.precio_max), p.objetivo && "🎯 " + fmt(p.objetivo)].filter(Boolean).map(t => `<span class="pill">${esc(t)}</span>`).join("")}</td>
+      <td>${iv(p.intervalo_min)}</td><td>${p.activo ? '<span class="pill ok">Activo</span>' : '<span class="pill">Pausado</span>'}</td>
+      <td class="n"><button class="btn sm ghost" data-ed="${p.id}">Editar</button></td></tr>`).join("")}</tbody></table>` : '<p class="empty">Todavía no hay productos.</p>'}</div>`;
+  $("#new").onclick = () => productForm({}, esps);
+  document.querySelectorAll("[data-ed]").forEach(b => b.onclick = () => productForm(prods.find(p => p.id == b.dataset.ed), esps));
+}
+
+function productForm(p, esps) {
+  const list = a => (a || []).join(", ");
+  $("#dlgbody").innerHTML = `<h2 style="margin-top:0">${p.id ? "Editar" : "Nuevo"} producto</h2>
+  <form class="f" id="pf">
+    <label class="full">Nombre<input name="nombre" required value="${esc(p.nombre)}" placeholder="Sony WH-1000XM5"></label>
+    <label>Especialidad<select name="especialidad_id" required>${esps.map(e => `<option value="${e.id}" ${e.id === p.especialidad_id ? "selected" : ""}>${esc(e.nombre)} (${e.tiendas.length} tiendas)</option>`).join("")}</select></label>
+    <label>Revisar<select name="intervalo_min">${INTERVALS.map(([v, t]) => `<option value="${v}" ${v === (p.intervalo_min || 60) ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+    <label class="full">Qué escribir en el buscador de cada tienda<input name="q" required value="${esc(p.q)}" placeholder="sony wh-1000xm5"></label>
+    <label>Referencia exacta (opcional)<input name="referencia" value="${esc(p.referencia)}" placeholder="WH-1000XM5 · varias: A|B"></label>
+    <label>Marca (opcional)<input name="marca" value="${esc(p.marca)}" placeholder="sony"></label>
+    <label>Debe incluir (comas)<input name="incluir" value="${esc(list(p.incluir))}" placeholder="audifonos|auriculares"></label>
+    <label>Excluir (comas)<input name="excluir" value="${esc(p.id ? list(p.excluir) : "funda, estuche, usado, reacondicionado, cable, repuesto")}"></label>
+    <label>Precio mínimo<input name="precio_min" type="number" step="1000" value="${p.precio_min ?? ""}" placeholder="para sacar accesorios"></label>
+    <label>Precio máximo<input name="precio_max" type="number" step="1000" value="${p.precio_max ?? ""}"></label>
+    <label>Precio objetivo (alerta)<input name="objetivo" type="number" step="1000" value="${p.objetivo ?? ""}"></label>
+    <label>Estado<select name="activo"><option value="true">Activo</option><option value="false" ${p.activo === false ? "selected" : ""}>Pausado</option></select></label>
+    <p class="muted full" style="margin:0">Si no pones referencia ni “debe incluir”, el título tiene que tener todas las palabras de la búsqueda.</p>
+    <div class="err full" id="perr"></div>
+    <div class="row full" style="justify-content:space-between">
+      ${p.id ? '<button type="button" class="btn danger" id="del">Eliminar</button>' : "<span></span>"}
+      <div class="row"><button type="button" class="btn ghost" id="cancel">Cancelar</button><button class="btn">Guardar</button></div></div>
+  </form>`;
+  $("#dlg").showModal(); $("#cancel").onclick = () => $("#dlg").close();
+  $("#pf").onsubmit = async e => {
+    e.preventDefault(); const f = new FormData(e.target), g = k => (f.get(k) || "").trim(), num = k => g(k) ? parseInt(g(k)) : null;
+    const arr = k => g(k).split(",").map(s => s.trim()).filter(Boolean);
+    const row = { nombre: g("nombre"), especialidad_id: +g("especialidad_id"), q: g("q"), referencia: g("referencia") || null, marca: g("marca") || null,
+      incluir: arr("incluir"), excluir: arr("excluir"), precio_min: num("precio_min"), precio_max: num("precio_max"), objetivo: num("objetivo"),
+      intervalo_min: +g("intervalo_min"), activo: g("activo") === "true", actualizado: new Date().toISOString() };
+    const r = p.id ? await db.from("productos").update(row).eq("id", p.id) : await db.from("productos").insert(row);
+    if (r.error) { $("#perr").textContent = r.error.message; return; }
+    $("#dlg").close(); render();
+  };
+  if (p.id) $("#del").onclick = async () => { if (!confirm(`¿Eliminar "${p.nombre}" y todo su historial?`)) return;
+    const r = await db.from("productos").delete().eq("id", p.id); if (r.error) { $("#perr").textContent = r.error.message; return; } $("#dlg").close(); render(); };
+}
+
+// ---------- especialidades
+async function especialidades() {
+  const esps = must(await db.from("especialidades").select("*, productos(count)").order("nombre"));
+  $("#view").innerHTML = `<div class="toolbar"><h2>Especialidades</h2><button class="btn" id="new">+ Nueva especialidad</button></div>
+    <p class="muted">Cada especialidad define en qué tiendas se buscan sus productos.</p>
+    <div class="grid">${esps.map(e => `<div class="card"><div class="top"><div><h2>${esc(e.nombre)}</h2>
+      <div class="muted">${e.productos?.[0]?.count ?? 0} producto(s)</div></div><button class="btn sm ghost" data-ed="${e.id}">Editar</button></div>
+      <div style="margin-top:10px">${e.tiendas.map(t => `<span class="pill"><span class="dot" style="background:${COLORS[t]}"></span>${esc(t)}</span>`).join("")}</div></div>`).join("")}</div>`;
+  $("#new").onclick = () => espForm({});
+  document.querySelectorAll("[data-ed]").forEach(b => b.onclick = () => espForm(esps.find(x => x.id == b.dataset.ed)));
+}
+
+function espForm(e) {
+  $("#dlgbody").innerHTML = `<h2 style="margin-top:0">${e.id ? "Editar" : "Nueva"} especialidad</h2>
+  <form class="f" id="ef"><label class="full">Nombre<input name="nombre" required value="${esc(e.nombre)}" placeholder="Zapatos"></label>
+    <div class="full"><div class="muted" style="margin-bottom:6px">Tiendas donde buscar</div><div class="checks">
+      ${STORES.map(s => `<label><input type="checkbox" name="t" value="${s}" ${(e.tiendas || []).includes(s) ? "checked" : ""}> ${s}</label>`).join("")}</div></div>
+    <div class="err full" id="eerr"></div>
+    <div class="row full" style="justify-content:space-between">${e.id ? '<button type="button" class="btn danger" id="del">Eliminar</button>' : "<span></span>"}
+      <div class="row"><button type="button" class="btn ghost" id="cancel">Cancelar</button><button class="btn">Guardar</button></div></div></form>`;
+  $("#dlg").showModal(); $("#cancel").onclick = () => $("#dlg").close();
+  $("#ef").onsubmit = async ev => { ev.preventDefault(); const f = new FormData(ev.target);
+    const row = { nombre: f.get("nombre").trim(), tiendas: f.getAll("t") };
+    if (!row.tiendas.length) { $("#eerr").textContent = "Elige al menos una tienda"; return; }
+    const r = e.id ? await db.from("especialidades").update(row).eq("id", e.id) : await db.from("especialidades").insert(row);
+    if (r.error) { $("#eerr").textContent = r.error.message; return; } $("#dlg").close(); render(); };
+  if (e.id) $("#del").onclick = async () => { if (!confirm(`¿Eliminar "${e.nombre}"?`)) return;
+    const r = await db.from("especialidades").delete().eq("id", e.id);
+    if (r.error) { $("#eerr").textContent = "No se puede eliminar: tiene productos. Muévelos a otra especialidad primero."; return; } $("#dlg").close(); render(); };
+}
+
+// ---------- historial
+async function historial() {
+  const rs = must(await db.from("rondas").select("*, productos(nombre)").order("inicio", { ascending: false }).limit(150));
+  const cls = { ok: "ok", parcial: "", error: "bad", corriendo: "" };
+  $("#view").innerHTML = `<div class="toolbar"><h2>Historial de búsquedas</h2><span class="muted">Últimas ${rs.length}</span></div>
+    <div class="card" style="padding:6px 14px">${rs.length ? `<table><thead><tr><th>Cuándo</th><th>Producto</th><th>Estado</th><th>Por tienda</th><th class="n">Duración</th></tr></thead><tbody>
+    ${rs.map(r => `<tr><td>${new Date(r.inicio).toLocaleString("es-CO")}</td><td>${esc(r.productos?.nombre)}</td>
+      <td><span class="pill ${cls[r.estado]}">${esc(r.estado)}</span></td>
+      <td>${Object.entries(r.detalle || {}).map(([t, d]) => `<span class="pill ${d.error ? "bad" : ""}" title="${esc(d.error || "")}">${esc(t)}: ${d.error ? "error" : `${d.cumplen}/${d.encontrados}`}</span>`).join("")}</td>
+      <td class="n">${r.fin ? Math.round((new Date(r.fin) - new Date(r.inicio)) / 1000) + " s" : "—"}</td></tr>`).join("")}</tbody></table>` : '<p class="empty">Todavía no hay búsquedas.</p>'}</div>`;
+}
+
+boot();
+</script>
+</body>
+</html>
