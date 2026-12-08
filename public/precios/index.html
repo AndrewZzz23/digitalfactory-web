@@ -5,21 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Monitor de precios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-  :root { --bg:#f6f5f2; --card:#fff; --ink:#1d1d1f; --mute:#6e6e73; --line:#e7e5df; --good:#1a7f45; --accent:#1f6fd1; --bad:#c0392b; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#141414; --card:#1e1e1f; --ink:#f2f2f2; --mute:#a0a0a5; --line:#2e2e30; --good:#4cc283; --accent:#6aa5ff; --bad:#ff7b6b; } }
+  :root { --bg:#0a0a0a; --card:#141414; --ink:#f5f5f5; --mute:#a3a3a3; --line:#262626; --accent:#ff5a1f; --soft:#1c1c1c; --bad:#ff6b5b; color-scheme:dark; }
   * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--ink); }
+  body { margin:0; font:15px/1.5 "IBM Plex Sans", system-ui, sans-serif; background:var(--bg); color:var(--ink); }
   header { display:flex; align-items:center; gap:18px; padding:16px 28px; border-bottom:1px solid var(--line); background:var(--card); position:sticky; top:0; z-index:5; flex-wrap:wrap; }
-  header h1 { margin:0; font-size:19px; letter-spacing:-.02em; margin-right:auto; }
+  header h1 { margin:0; font-size:18px; letter-spacing:-.01em; }
+  #estado { margin-right:auto; font-size:12.5px; color:var(--mute); }
+  #estado.alerta { color:var(--accent); }
+  .best-row td { background:var(--soft); }
+  .best-row td:first-child { box-shadow:inset 3px 0 0 var(--accent); }
+  details.adv { grid-column:1 / -1; border:1px solid var(--line); border-radius:10px; padding:4px 14px 14px; }
+  details.adv summary { color:var(--ink); font-size:13.5px; font-weight:600; padding:10px 0 6px; }
+  details.adv .inner { display:grid; grid-template-columns:repeat(2,1fr); gap:12px 14px; margin-top:8px; }
+  @media (max-width:600px) { details.adv .inner { grid-template-columns:1fr; } }
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   nav { display:flex; gap:4px; flex-wrap:wrap; }
   nav button { font:inherit; font-size:14px; border:0; background:transparent; color:var(--mute); padding:7px 12px; border-radius:8px; cursor:pointer; }
-  nav button.on { background:var(--bg); color:var(--ink); font-weight:600; }
+  nav button.on { background:var(--soft); color:var(--ink); font-weight:600; box-shadow:inset 0 -2px 0 var(--accent); }
   main { padding:22px 28px 60px; max-width:1400px; margin:0 auto; }
-  .btn { font:inherit; font-size:13.5px; font-weight:600; border:0; border-radius:8px; padding:8px 14px; background:var(--accent); color:#fff; cursor:pointer; }
-  .btn.ghost { background:transparent; color:var(--accent); border:1px solid var(--line); }
+  .btn { font:inherit; font-size:13.5px; font-weight:600; border:0; border-radius:8px; padding:9px 16px; background:var(--accent); color:#0a0a0a; cursor:pointer; min-height:38px; }
+  .btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--line); }
+  .btn.ghost:hover { border-color:var(--mute); }
   .btn.danger { background:transparent; color:var(--bad); border:1px solid var(--line); }
   .btn.sm { padding:5px 10px; font-size:12.5px; }
   .btn:disabled { opacity:.5; cursor:default; }
@@ -28,10 +39,11 @@
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; }
   .top { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; }
   .top h2 { margin:0 0 3px; font-size:17px; }
-  .big { font-size:28px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; text-align:right; }
-  .how { color:var(--good); font-weight:600; font-size:12px; display:block; }
+  .big { font:600 30px/1.1 "IBM Plex Mono", monospace; letter-spacing:-.02em; text-align:right; color:var(--accent); }
+  .num, td.n { font-family:"IBM Plex Mono", monospace; }
+  .how { color:var(--mute); font-weight:500; font-size:11.5px; display:block; font-family:"IBM Plex Sans", sans-serif; }
   .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; vertical-align:middle; }
-  .bar { height:6px; background:var(--line); border-radius:9px; overflow:hidden; margin-top:12px; } .bar i { display:block; height:100%; background:var(--good); }
+  .bar { height:6px; background:var(--line); border-radius:9px; overflow:hidden; margin-top:12px; } .bar i { display:block; height:100%; background:var(--accent); }
   .chart { height:170px; margin:12px 0 6px; }
   table { width:100%; border-collapse:collapse; font-size:13.5px; }
   th { text-align:left; font-weight:600; color:var(--mute); font-size:12px; padding:7px 6px; border-bottom:1px solid var(--line); }
@@ -41,7 +53,7 @@
   td a { color:var(--ink); text-decoration:none; } td a:hover { color:var(--accent); text-decoration:underline; }
   .strike { text-decoration:line-through; color:var(--mute); font-size:12px; display:block; }
   .pill { display:inline-block; font-size:11.5px; padding:2px 8px; border-radius:99px; background:var(--line); margin:1px 2px 1px 0; }
-  .pill.ok { background:color-mix(in srgb, var(--good) 18%, transparent); color:var(--good); }
+  .pill.ok { background:var(--soft); color:var(--ink); border:1px solid var(--line); }
   .pill.bad { background:color-mix(in srgb, var(--bad) 18%, transparent); color:var(--bad); }
   .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:12px; flex-wrap:wrap; }
@@ -57,13 +69,37 @@
   #login { max-width:360px; margin:12vh auto; }
   #login h1 { font-size:22px; margin:0 0 4px; }
   .empty { color:var(--mute); padding:20px 0; }
-  details summary { cursor:pointer; color:var(--accent); font-size:13px; padding:6px 0 0; }
+  details summary { cursor:pointer; color:var(--mute); font-size:13px; padding:6px 0 0; }
+  .ti { display:flex; gap:14px; min-width:0; } .ti h2 { overflow-wrap:anywhere; }
+  .foto { width:64px; height:64px; flex:none; border-radius:10px; background:#fff; object-fit:contain; border:1px solid var(--line); display:grid; place-items:center; font:600 22px "IBM Plex Mono", monospace; color:#555; }
+  div.foto { background:var(--soft); }
+  .pr { flex:none; } .r { text-align:right; }
+  .big.win { color:var(--accent); } .big { color:var(--ink); }
+  .delta { font:500 12.5px "IBM Plex Mono", monospace; color:#777; } .delta.baja { color:var(--accent); }
+  .objr { display:grid; grid-template-columns:1fr auto; gap:12px; align-items:center; margin-top:10px; }
+  .objr .bar { margin:0; } .bar i { background:#8a8a8a; } .bar.ok i { background:var(--accent); }
+  .chart { height:140px; }
+  td.tt { color:var(--mute); }
+  .pie { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); flex-wrap:wrap; }
+  .estado-p { flex:1 1 220px; min-width:0; }
+  .st { font:400 12px "IBM Plex Mono", monospace; color:var(--mute); }
+  .st.vivo { color:var(--accent); } .st.vivo::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--accent); margin-right:7px; vertical-align:1px; animation:lat 1.2s infinite; }
+  .prog { height:3px; background:var(--line); border-radius:3px; overflow:hidden; margin-bottom:7px; position:relative; }
+  .prog i { display:block; height:100%; background:var(--accent); transition:width .6s; }
+  .prog.ind i { width:30%; position:absolute; animation:ind 1.4s ease-in-out infinite; }
+  @keyframes ind { from { left:-30%; } to { left:100%; } } @keyframes lat { 50% { opacity:.25; } }
+  .card { transition:border-color .6s; } .card.nuevo { border-color:var(--accent); }
+  .sk .skl { height:12px; background:var(--soft); border-radius:6px; margin:10px 0; animation:lat 1.4s infinite; } .sk .skl.tall { height:120px; }
+  @media (prefers-reduced-motion:reduce) { *, *::before { animation:none !important; transition:none !important; } }
+  @media (max-width:600px) { header { gap:8px 10px; } header h1 { font-size:16px; } #add { margin-left:auto; order:2; } #logout { order:3; }
+    #estado { order:4; flex-basis:100%; margin:0; } nav { order:5; width:100%; flex-wrap:nowrap; overflow-x:auto; } nav button { flex:none; } }
+  @media (max-width:600px) { .top { flex-direction:column; } .r, .big { text-align:left; } td.tt { display:none; } }
   @media (max-width:600px) { form.f { grid-template-columns:1fr; } main { padding:16px; } header { padding:12px 16px; } }
 </style>
 </head>
 <body>
 <div id="login" class="card" hidden>
-  <h1>Monitor de precios</h1><p class="muted">Inicia sesión para continuar</p>
+  <h1>Monitor de precios</h1><p class="muted">Digital Factory · inicia sesión para continuar</p>
   <form id="lf" style="display:flex;flex-direction:column;gap:10px">
     <input name="email" type="email" placeholder="Correo" required autocomplete="email">
     <input name="password" type="password" placeholder="Contraseña" required autocomplete="current-password">
@@ -73,13 +109,14 @@
 
 <div id="app" hidden>
   <header>
-    <h1>📉 Monitor de precios</h1>
+    <h1>Monitor de precios</h1><span id="estado"></span>
     <nav id="nav">
       <button data-v="panel" class="on">Panel</button>
       <button data-v="productos">Productos</button>
       <button data-v="especialidades">Especialidades</button>
       <button data-v="historial">Historial</button>
     </nav>
+    <button class="btn sm" id="add">+ Agregar</button>
     <button class="btn ghost sm" id="logout">Salir</button>
   </header>
   <main id="view"></main>
@@ -92,14 +129,16 @@ const SUPABASE_URL = "https://neurqxpsjaukxavtczfd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_wWA-sz_NxIw3EpyVf6Omkg_HP3iilx-";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const STORES = ["Mercado Libre", "Falabella", "Éxito", "Alkosto", "Alkomprar"];
-const COLORS = {"Mercado Libre":"#d4a900", "Falabella":"#3f9b3a", "Éxito":"#d6452f", "Alkosto":"#1f6fd1", "Alkomprar":"#8a3fc4"};
+const COLORS = {"Mercado Libre":"#d4d4d4", "Falabella":"#a3a3a3", "Éxito":"#737373", "Alkosto":"#c2c2c2", "Alkomprar":"#8a8a8a"};
+const ACCENT = "#ff5a1f";
+const DASH = {"Mercado Libre":[], "Falabella":[6,4], "Éxito":[2,3], "Alkosto":[10,4,2,4], "Alkomprar":[3,6]};
 const INTERVALS = [[30,"Cada 30 min"],[60,"Cada hora"],[180,"Cada 3 horas"],[360,"Cada 6 horas"],[720,"Cada 12 horas"],[1440,"Una vez al día"]];
 const $ = s => document.querySelector(s);
 const fmt = n => n == null ? "—" : "$" + Math.round(n).toLocaleString("es-CO");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ago = d => { if (!d) return "nunca"; const m = Math.round((Date.now() - new Date(d)) / 60000);
   return m < 1 ? "hace un momento" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m/60)} h` : new Date(d).toLocaleString("es-CO"); };
-const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+const dark = true;
 let charts = [], view = "panel";
 const must = ({data, error}) => { if (error) throw new Error(error.message); return data; };
 
@@ -114,68 +153,161 @@ $("#lf").onsubmit = async e => {
   const { error } = await db.auth.signInWithPassword({ email: f.get("email"), password: f.get("password") });
   $("#lerr").textContent = error ? "Correo o contraseña incorrectos" : ""; if (!error) boot();
 };
+$("#add").onclick = async () => productForm({}, P?.esps || must(await db.from("especialidades").select("*").order("nombre")));
 $("#logout").onclick = async () => { await db.auth.signOut(); boot(); };
 $("#nav").onclick = e => { const b = e.target.closest("button"); if (!b) return; view = b.dataset.v;
   document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b)); render(); };
 
+async function estadoPC() {
+  const { data } = await db.from("rondas").select("inicio,fin,estado").order("inicio", { ascending: false }).limit(1);
+  const el = $("#estado"); if (!data || !data.length) { el.textContent = "Sin rondas todavía"; return; }
+  const r = data[0], min = Math.round((Date.now() - new Date(r.inicio)) / 60000);
+  const corriendo = !r.fin && min < 25;
+  el.textContent = corriendo ? "● El PC está revisando…" : `Última ronda ${ago(r.inicio)}`;
+  el.className = min > 90 && !corriendo ? "alerta" : "";
+  if (min > 90 && !corriendo) el.textContent += " · el PC podría estar apagado";
+}
 async function render() {
+  estadoPC(); clearTimeout(poll);
   charts.forEach(c => c.destroy()); charts = [];
-  $("#view").innerHTML = '<p class="muted">Cargando…</p>';
+  if (view !== "panel") $("#view").innerHTML = '<p class="muted">Cargando…</p>';
   try { await ({ panel, productos, especialidades, historial })[view](); }
   catch (err) { $("#view").innerHTML = `<p class="err">Error: ${esc(err.message)}</p>`; }
 }
 
 // ---------- panel
-async function panel() {
-  const prods = must(await db.from("productos").select("*, especialidades(nombre)").eq("activo", true).order("nombre"));
-  if (!prods.length) { $("#view").innerHTML = '<p class="empty">No hay productos activos. Agrégalos en la pestaña Productos.</p>'; return; }
-  $("#view").innerHTML = '<div class="grid" id="g"></div>';
-  for (const p of prods) {
-    const ofs = must(await db.from("ofertas").select("ronda_id,tienda,titulo,url,precio,precio_tachado,precio_cupon,tarjeta_nombre,tarjeta_precio,tu_precio,como,ts")
-      .eq("producto_id", p.id).order("ts", { ascending: false }).limit(3000));
-    const el = document.createElement("section"); el.className = "card"; $("#g").appendChild(el);
-    const head = `<div class="top"><div><h2>${esc(p.nombre)}</h2>
-        <div class="muted">${esc(p.especialidad?.nombre || p.especialidades?.nombre || "")} · revisado ${ago(p.ultima_revision)}</div></div>`;
-    if (!ofs.length) { el.innerHTML = head + `<div><button class="btn sm ghost" data-now="${p.id}">Revisar ahora</button></div></div><p class="empty">Sin datos todavía: el PC lo revisa en los próximos minutos.</p>`; continue; }
-    const last = Math.max(...ofs.map(o => o.ronda_id)), seen = new Set();
-    const cur = ofs.filter(o => o.ronda_id === last).sort((a, b) => a.tu_precio - b.tu_precio)
-      .filter(o => { const k = o.tienda + "|" + o.titulo.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
-    const b = cur[0], hmin = Math.min(...ofs.map(o => o.tu_precio));
-    const tgt = p.objetivo ? `<div class="bar"><i style="width:${Math.min(100, p.objetivo / b.tu_precio * 100)}%"></i></div>
-      <div class="row muted" style="justify-content:space-between;margin-top:4px"><span>Objetivo ${fmt(p.objetivo)}</span><span>${b.tu_precio <= p.objetivo ? "✅ ¡Alcanzado!" : "faltan " + fmt(b.tu_precio - p.objetivo)}</span></div>` : "";
-    const rows = cur.map((o, i) => `<tr${i >= 6 ? ' class="more" hidden' : ""}>
-      <td><span class="dot" style="background:${COLORS[o.tienda] || "#888"}"></span>${esc(o.tienda)}</td>
-      <td><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.titulo)}</a></td>
-      <td class="n">${o.precio_tachado ? `<span class="strike">${fmt(o.precio_tachado)}</span>` : ""}${fmt(o.precio)}</td>
-      <td class="n"><b>${fmt(o.tu_precio)}</b>${o.como && o.como !== "precio" ? `<span class="how">${esc(o.como)}</span>` : ""}</td></tr>`).join("");
-    el.innerHTML = head + `<div><div class="big">${fmt(b.tu_precio)}</div>
-        <div class="muted" style="text-align:right"><span class="dot" style="background:${COLORS[b.tienda]}"></span>${esc(b.tienda)}${b.como !== "precio" ? " · " + esc(b.como) : ""}</div></div></div>
-      ${tgt}<div class="muted" style="margin-top:6px">Mínimo histórico: ${fmt(hmin)}</div>
-      <div class="chart"><canvas></canvas></div>
-      <table><thead><tr><th>Tienda</th><th>Producto</th><th style="text-align:right">Precio</th><th style="text-align:right">Para ti</th></tr></thead><tbody>${rows}</tbody></table>
-      <div class="row" style="justify-content:space-between;margin-top:8px">
-        ${cur.length > 6 ? `<details><summary>Ver ${cur.length - 6} opciones más</summary></details>` : "<span></span>"}
-        <button class="btn sm ghost" data-now="${p.id}">Revisar ahora</button></div>`;
-    const det = el.querySelector("details");
-    if (det) det.ontoggle = () => el.querySelectorAll("tr.more").forEach(r => r.hidden = !det.open);
-    // historial: mínimo por tienda en cada ronda
-    const byStore = {};
-    for (const o of ofs) { const k = o.tienda, r = o.ronda_id; byStore[k] ??= {}; const cur = byStore[k][r];
-      if (!cur || o.tu_precio < cur.y) byStore[k][r] = { x: o.ts, y: o.tu_precio }; }
-    const lbl = d => new Date(d).toLocaleString("es-CO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
-    const ds = Object.entries(byStore).map(([s, m]) => ({ label: s, data: Object.values(m).sort((a, b) => a.x.localeCompare(b.x)).map(p => ({ x: lbl(p.x), y: p.y })),
-      borderColor: COLORS[s], backgroundColor: COLORS[s], tension: .25, pointRadius: 2, borderWidth: 2 }));
-    const labels = [...new Set(Object.values(byStore).flatMap(m => Object.values(m)).sort((a, b) => a.x.localeCompare(b.x)).map(p => lbl(p.x)))];
-    charts.push(new Chart(el.querySelector("canvas"), { type: "line", data: { labels, datasets: ds },
-      options: { maintainAspectRatio: false, interaction: { mode: "nearest", intersect: false },
-        plugins: { legend: { position: "bottom", labels: { boxWidth: 10, color: dark ? "#ccc" : "#444" } }, tooltip: { callbacks: { label: c => c.dataset.label + ": " + fmt(c.parsed.y) } } },
-        scales: { x: { ticks: { maxTicksLimit: 6, color: dark ? "#999" : "#666" }, grid: { display: false } },
-                  y: { ticks: { callback: v => fmt(v), color: dark ? "#999" : "#666" }, grid: { color: dark ? "#2a2a2a" : "#eee" } } } } }));
-  }
-  document.querySelectorAll("[data-now]").forEach(btn => btn.onclick = async () => {
-    btn.disabled = true; must(await db.from("productos").update({ ultima_revision: null }).eq("id", btn.dataset.now));
-    btn.textContent = "En cola: el PC lo revisa en ≤ 15 min"; });
+// Estado de cada producto: corriendo (con avance por tienda) · en cola · esperando su próxima revisión.
+// Nunca se borra lo que ya se ve: se busca todo y se reemplaza de una vez; mientras haya algo en curso se consulta cada 5 s.
+let poll = null, ultimo = {};           // ultimo[producto] = id de la última ronda terminada que se pintó
+const charts2 = {};
+const enMin = m => m < 1 ? "en menos de 1 min" : m < 60 ? `en ${m} min` : `en ${Math.floor(m / 60)} h${m % 60 ? " " + (m % 60) + " min" : ""}`;
+function estadoDe(p, rs) {
+  const r = rs.find(x => x.producto_id === p.id);
+  const fin = rs.find(x => x.producto_id === p.id && x.fin);
+  const corriendo = r && !r.fin && Date.now() - new Date(r.inicio) < 25 * 60000;
+  if (corriendo) { const a = (r.detalle || {})._avance || {}; return { k: "run", hechas: a.hechas || 0, total: a.total || 0, tienda: a.tienda, fin }; }
+  const prox = p.ultima_revision ? new Date(p.ultima_revision).getTime() + p.intervalo_min * 60000 : 0;
+  if (!p.activo) return { k: "pausa", fin };
+  if (prox <= Date.now()) return { k: "cola", fin };
+  return { k: "ok", min: Math.ceil((prox - Date.now()) / 60000), fin };
 }
+function pieHTML(p, st) {
+  const iv = (INTERVALS.find(i => i[0] === p.intervalo_min) || [0, `Cada ${p.intervalo_min} min`])[1];
+  if (st.k === "run") { const pct = st.total ? Math.max(6, st.hechas / st.total * 100) : 8;
+    return `<div class="prog"><i style="width:${pct}%"></i></div><span class="st vivo">Revisando… ${st.hechas} de ${st.total || "?"} tiendas${st.tienda ? " · ahora " + esc(st.tienda) : ""}</span>`; }
+  if (st.k === "cola") return `<div class="prog ind"><i></i></div><span class="st vivo">En cola · el PC la empieza en breve</span>`;
+  if (st.k === "pausa") return `<span class="st">Pausado</span>`;
+  return `<span class="st">${iv} · próxima revisión ${enMin(st.min)}</span>`;
+}
+function skeleton(n) { return `<div class="grid">${Array.from({ length: n }, () => `<section class="card sk"><div class="skl" style="width:55%"></div><div class="skl" style="width:30%"></div><div class="skl tall"></div><div class="skl"></div><div class="skl"></div></section>`).join("")}</div>`; }
+
+async function datosPanel() {
+  const desde = new Date(Date.now() - 30 * 864e5).toISOString();
+  const [prods, rs, ofs, esps] = await Promise.all([
+    db.from("productos").select("*, especialidades(nombre)").eq("activo", true).order("nombre").then(must),
+    db.from("rondas").select("id,producto_id,inicio,fin,estado,detalle").order("inicio", { ascending: false }).limit(400).then(must),
+    db.from("ofertas").select("ronda_id,producto_id,tienda,titulo,url,precio,precio_tachado,tu_precio,como,ts").gte("ts", desde).order("ts", { ascending: false }).limit(10000).then(must),
+    db.from("especialidades").select("*").order("nombre").then(must)]);
+  return { prods, rs, ofs, esps };
+}
+function cardHTML(p, ofs, st) {
+  const foto = p.imagen ? `<img class="foto" src="${esc(p.imagen)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`
+                         : `<div class="foto">${esc(p.nombre.slice(0, 1).toUpperCase())}</div>`;
+  const rev = st.fin ? `revisado ${ago(st.fin.fin)}` : "aún sin revisar";
+  const head = `<div class="top"><div class="ti">${foto}<div><h2>${esc(p.nombre)}</h2><div class="muted">${esc(p.especialidades?.nombre || "")} · ${rev}</div></div></div>`;
+  const pie = `<div class="pie"><div class="estado-p" data-st="${p.id}">${pieHTML(p, st)}</div>
+      <div class="row"><button class="btn sm ghost" data-now="${p.id}" ${st.k === "run" || st.k === "cola" ? "disabled" : ""}>Revisar ahora</button><button class="btn sm ghost" data-ed="${p.id}">Editar</button></div></div>`;
+  if (!ofs.length) return head + `</div><p class="empty">${st.k === "run" || st.k === "cola" ? "Buscando el primer precio en las tiendas…" : "Sin resultados en la última búsqueda: revisa los filtros del producto."}</p>${pie}`;
+  const rondas = [...new Set(ofs.map(o => o.ronda_id))].sort((a, b) => b - a), last = rondas[0], seen = new Set();
+  const cur = ofs.filter(o => o.ronda_id === last).sort((a, b) => a.tu_precio - b.tu_precio)
+    .filter(o => { const k = o.tienda + "|" + o.titulo.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+  const b = cur[0], prevBest = rondas[1] ? Math.min(...ofs.filter(o => o.ronda_id === rondas[1]).map(o => o.tu_precio)) : null;
+  const d = prevBest ? b.tu_precio - prevBest : 0, hmin = Math.min(...ofs.map(o => o.tu_precio));
+  const delta = d < 0 ? `<span class="delta baja">▼ ${fmt(-d)}</span>` : d > 0 ? `<span class="delta">▲ ${fmt(d)}</span>` : `<span class="delta">= sin cambio</span>`;
+  const obj = p.objetivo ? `<div class="objr"><div class="bar ${b.tu_precio <= p.objetivo ? "ok" : ""}"><i style="width:${Math.min(100, p.objetivo / b.tu_precio * 100)}%"></i></div>
+      <span class="muted">${b.tu_precio <= p.objetivo ? "¡objetivo alcanzado!" : `objetivo ${fmt(p.objetivo)} · faltan ${fmt(b.tu_precio - p.objetivo)}`}</span></div>` : "";
+  const rows = cur.map((o, i) => `<tr class="${i === 0 ? "best-row" : ""}${i >= 4 ? " more" : ""}"${i >= 4 ? " hidden" : ""}>
+      <td>${esc(o.tienda)}</td><td class="tt"><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.titulo)}</a></td>
+      <td class="n">${o.precio_tachado ? `<span class="strike">${fmt(o.precio_tachado)}</span>` : ""}<b>${fmt(o.tu_precio)}</b>${o.como && o.como !== "precio" ? `<span class="how">${esc(o.como)}</span>` : ""}</td></tr>`).join("");
+  return head + `<div class="pr"><div class="big ${d < 0 ? "win" : ""}">${fmt(b.tu_precio)}</div>
+      <div class="muted r">${esc(b.tienda)}${b.como !== "precio" ? " · " + esc(b.como) : ""}</div></div></div>
+    <div class="row" style="justify-content:space-between;margin-top:10px">${delta}<span class="muted">mínimo histórico ${fmt(hmin)}</span></div>
+    ${obj}<div class="chart"><canvas></canvas></div>
+    <table><tbody>${rows}</tbody></table>
+    ${cur.length > 4 ? `<details><summary>Ver ${cur.length - 4} opciones más</summary></details>` : ""}${pie}`;
+}
+function chartDe(el, p, ofs) {
+  charts2[p.id]?.destroy(); delete charts2[p.id];
+  const cv = el.querySelector("canvas"); if (!cv || !ofs.length) return;
+  const last = Math.max(...ofs.map(o => o.ronda_id)), best = ofs.filter(o => o.ronda_id === last).sort((a, b) => a.tu_precio - b.tu_precio)[0];
+  const byStore = {};
+  for (const o of ofs) { const k = o.tienda, r = o.ronda_id; byStore[k] ??= {}; const c = byStore[k][r]; if (!c || o.tu_precio < c.y) byStore[k][r] = { x: o.ts, y: o.tu_precio }; }
+  const lbl = d => new Date(d).toLocaleString("es-CO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  const ds = Object.entries(byStore).map(([s, m]) => ({ label: s, data: Object.values(m).sort((a, b) => a.x.localeCompare(b.x)).map(q => ({ x: lbl(q.x), y: q.y })),
+    borderColor: s === best.tienda ? ACCENT : COLORS[s], backgroundColor: s === best.tienda ? ACCENT : COLORS[s], borderDash: s === best.tienda ? [] : (DASH[s] || []),
+    tension: .25, pointRadius: 0, pointHoverRadius: 4, borderWidth: s === best.tienda ? 2.2 : 1.3 }));
+  const labels = [...new Set(Object.values(byStore).flatMap(m => Object.values(m)).sort((a, b) => a.x.localeCompare(b.x)).map(q => lbl(q.x)))];
+  charts2[p.id] = new Chart(cv, { type: "line", data: { labels, datasets: ds }, options: { maintainAspectRatio: false, animation: false, interaction: { mode: "nearest", intersect: false },
+    plugins: { legend: { display: ds.length > 1, position: "bottom", labels: { boxWidth: 10, color: "#a3a3a3", font: { size: 11 } } }, tooltip: { callbacks: { label: c => c.dataset.label + ": " + fmt(c.parsed.y) } } },
+    scales: { x: { ticks: { maxTicksLimit: 5, color: "#777", font: { size: 10 } }, grid: { display: false } }, y: { ticks: { callback: v => fmt(v), color: "#777", font: { size: 10 } }, grid: { color: "#222" } } } } });
+}
+function bindCard(el, p, esps) {
+  const det = el.querySelector("details"); if (det) det.ontoggle = () => el.querySelectorAll("tr.more").forEach(r => r.hidden = !det.open);
+  el.querySelector("[data-ed]").onclick = () => productForm(p, esps);
+  const btn = el.querySelector("[data-now]");
+  btn.onclick = async () => {
+    btn.disabled = true; el.querySelector(".estado-p").innerHTML = pieHTML(p, { k: "cola" });
+    const r = await db.from("productos").update({ ultima_revision: null }).eq("id", p.id);
+    if (r.error) { btn.disabled = false; el.querySelector(".estado-p").innerHTML = `<span class="st err">No se pudo pedir: ${esc(r.error.message)}</span>`; return; }
+    p.ultima_revision = null; vigilar(true);
+  };
+}
+let P = null;   // último estado pintado del panel
+async function panel(enSitio) {
+  if (!enSitio) { Object.values(charts2).forEach(c => c.destroy()); for (const k in charts2) delete charts2[k];
+    $("#view").innerHTML = skeleton(P?.prods.length || 4); }
+  const d = await datosPanel(); P = d;
+  if (!d.prods.length) { $("#view").innerHTML = '<p class="empty">No hay productos activos. Agrégalos con “+ Agregar”.</p>'; return; }
+  const g = document.createElement("div"); g.className = "grid"; g.id = "g";
+  const pend = [];
+  for (const p of d.prods) {
+    const ofs = d.ofs.filter(o => o.producto_id === p.id), st = estadoDe(p, d.rs);
+    const el = document.createElement("section"); el.className = "card"; el.dataset.id = p.id; el.innerHTML = cardHTML(p, ofs, st);
+    g.appendChild(el); pend.push([el, p, ofs]); ultimo[p.id] = st.fin?.id;
+  }
+  $("#view").replaceChildren(g);
+  for (const [el, p, ofs] of pend) { chartDe(el, p, ofs); bindCard(el, p, d.esps); }
+  vigilar();
+}
+// Consulta liviana cada 5 s mientras algo está en cola o corriendo (cada 60 s si no), solo en el panel y con la pestaña visible.
+function vigilar(ya) {
+  clearTimeout(poll);
+  const activo = P && P.prods.some(p => ["run", "cola"].includes(estadoDe(p, P.rs).k));
+  poll = setTimeout(tick, ya ? 1500 : activo ? 5000 : 60000);
+}
+async function tick() {
+  if (view !== "panel" || !P || document.hidden) return vigilar();
+  try {
+    const [prods, rs] = await Promise.all([
+      db.from("productos").select("id,ultima_revision,intervalo_min,activo,imagen").eq("activo", true).then(r => r.error ? db.from("productos").select("id,ultima_revision,intervalo_min,activo").eq("activo", true).then(must) : r.data),
+      db.from("rondas").select("id,producto_id,inicio,fin,estado,detalle").order("inicio", { ascending: false }).limit(60).then(must)]);
+    P.rs = rs.concat(P.rs.filter(r => !rs.some(x => x.id === r.id)));
+    let cambio = false;
+    for (const p of P.prods) {
+      const n = prods.find(x => x.id === p.id); if (n) Object.assign(p, n);
+      const st = estadoDe(p, P.rs), el = document.querySelector(`.card[data-id="${p.id}"]`); if (!el) continue;
+      if (st.fin && st.fin.id !== ultimo[p.id]) cambio = true;     // terminó una ronda nueva: recargar sus precios
+      else { el.querySelector(".estado-p").innerHTML = pieHTML(p, st); el.querySelector("[data-now]").disabled = st.k === "run" || st.k === "cola"; }
+    }
+    estadoPC();
+    if (cambio) { const antes = {}; document.querySelectorAll(".card[data-id]").forEach(c => antes[c.dataset.id] = ultimo[c.dataset.id]);
+      await panel(true);
+      document.querySelectorAll(".card[data-id]").forEach(c => { if (antes[c.dataset.id] !== ultimo[c.dataset.id]) { c.classList.add("nuevo"); setTimeout(() => c.classList.remove("nuevo"), 2500); } });
+      return; }
+  } catch (e) { /* sin red: se reintenta */ }
+  vigilar();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && view === "panel" && P) tick(); });
 
 // ---------- productos
 async function productos() {
@@ -198,16 +330,23 @@ function productForm(p, esps) {
   const list = a => (a || []).join(", ");
   $("#dlgbody").innerHTML = `<h2 style="margin-top:0">${p.id ? "Editar" : "Nuevo"} producto</h2>
   <form class="f" id="pf">
+    ${p.id ? "" : `<label class="full">Pegar link del producto (opcional: llena el formulario solo)<input id="plink" type="url" placeholder="https://www.mercadolibre.com.co/... · falabella · exito · alkosto · alkomprar"></label>
+    <div class="muted full" id="plinkmsg" style="margin-top:-6px"></div>`}
     <label class="full">Nombre<input name="nombre" required value="${esc(p.nombre)}" placeholder="Sony WH-1000XM5"></label>
     <label>Especialidad<select name="especialidad_id" required>${esps.map(e => `<option value="${e.id}" ${e.id === p.especialidad_id ? "selected" : ""}>${esc(e.nombre)} (${e.tiendas.length} tiendas)</option>`).join("")}</select></label>
     <label>Revisar<select name="intervalo_min">${INTERVALS.map(([v, t]) => `<option value="${v}" ${v === (p.intervalo_min || 60) ? "selected" : ""}>${t}</option>`).join("")}</select></label>
     <label class="full">Qué escribir en el buscador de cada tienda<input name="q" required value="${esc(p.q)}" placeholder="sony wh-1000xm5"></label>
     <label>Referencia exacta (opcional)<input name="referencia" value="${esc(p.referencia)}" placeholder="WH-1000XM5 · varias: A|B"></label>
     <label>Marca (opcional)<input name="marca" value="${esc(p.marca)}" placeholder="sony"></label>
-    <label>Debe incluir (comas)<input name="incluir" value="${esc(list(p.incluir))}" placeholder="audifonos|auriculares"></label>
-    <label>Excluir (comas)<input name="excluir" value="${esc(p.id ? list(p.excluir) : "funda, estuche, usado, reacondicionado, cable, repuesto")}"></label>
-    <label>Precio mínimo<input name="precio_min" type="number" step="1000" value="${p.precio_min ?? ""}" placeholder="para sacar accesorios"></label>
-    <label>Precio máximo<input name="precio_max" type="number" step="1000" value="${p.precio_max ?? ""}"></label>
+    <details class="adv" ${p.incluir?.length || p.precio_min || p.precio_max ? "open" : ""}><summary>Filtros avanzados</summary>
+      <p class="muted" style="margin:0">Computadores: pon el código del fabricante en Referencia (ej. FX607VJ) y los componentes en Debe incluir (ej. rtx 3050|rtx3050, 16gb|16 gb). Si el título trae la referencia entra directo; si no, debe cumplir todos los componentes.</p>
+      <div class="inner">
+        <label>Debe incluir (comas)<input name="incluir" value="${esc(list(p.incluir))}" placeholder="audifonos|auriculares"></label>
+        <label>Excluir (comas)<input name="excluir" value="${esc(p.id ? list(p.excluir) : "funda, estuche, usado, reacondicionado, cable, repuesto")}"></label>
+        <label>Precio mínimo<input name="precio_min" type="number" step="1000" value="${p.precio_min ?? ""}" placeholder="para sacar accesorios"></label>
+        <label>Precio máximo<input name="precio_max" type="number" step="1000" value="${p.precio_max ?? ""}"></label>
+          </div>
+    </details>
     <label>Precio objetivo (alerta)<input name="objetivo" type="number" step="1000" value="${p.objetivo ?? ""}"></label>
     <label>Estado<select name="activo"><option value="true">Activo</option><option value="false" ${p.activo === false ? "selected" : ""}>Pausado</option></select></label>
     <p class="muted full" style="margin:0">Si no pones referencia ni “debe incluir”, el título tiene que tener todas las palabras de la búsqueda.</p>
@@ -217,6 +356,15 @@ function productForm(p, esps) {
       <div class="row"><button type="button" class="btn ghost" id="cancel">Cancelar</button><button class="btn">Guardar</button></div></div>
   </form>`;
   $("#dlg").showModal(); $("#cancel").onclick = () => $("#dlg").close();
+  const pl = $("#plink");
+  if (pl) pl.oninput = () => {
+    const d = fromLink(pl.value.trim()), f = $("#pf");
+    if (!d) { $("#plinkmsg").textContent = pl.value ? "No reconozco ese link (sirve Mercado Libre, Falabella, Éxito, Alkosto y Alkomprar)." : ""; return; }
+    f.nombre.value = d.nombre; f.q.value = d.q;
+    if (d.marca) f.marca.value = d.marca;
+    if (d.referencia) f.referencia.value = d.referencia;
+    $("#plinkmsg").textContent = `✓ ${d.tienda}: revisa los datos y ajusta si hace falta.`;
+  };
   $("#pf").onsubmit = async e => {
     e.preventDefault(); const f = new FormData(e.target), g = k => (f.get(k) || "").trim(), num = k => g(k) ? parseInt(g(k)) : null;
     const arr = k => g(k).split(",").map(s => s.trim()).filter(Boolean);
@@ -225,10 +373,58 @@ function productForm(p, esps) {
       intervalo_min: +g("intervalo_min"), activo: g("activo") === "true", actualizado: new Date().toISOString() };
     const r = p.id ? await db.from("productos").update(row).eq("id", p.id) : await db.from("productos").insert(row);
     if (r.error) { $("#perr").textContent = r.error.message; return; }
-    $("#dlg").close(); render();
+    $("#dlg").close(); view === "panel" ? panel(true) : render();
   };
   if (p.id) $("#del").onclick = async () => { if (!confirm(`¿Eliminar "${p.nombre}" y todo su historial?`)) return;
     const r = await db.from("productos").delete().eq("id", p.id); if (r.error) { $("#perr").textContent = r.error.message; return; } $("#dlg").close(); render(); };
+}
+
+// ---------- leer los datos de un link de tienda (sin red: solo la URL)
+const BRANDS = ["sony","playstation","adidas","nike","puma","reebok","new balance","under armour","samsung","lg","apple","xiaomi","motorola",
+  "huawei","logitech","jbl","bose","hp","lenovo","asus","acer","dell","microsoft","xbox","nintendo","philips","oster","kalley","challenger",
+  "haceb","mabe","whirlpool","skechers","vans","converse","fila","razer","hyperx","redragon","tcl","hisense","garmin","amazfit","canon","epson"];
+function fromLink(u) {
+  let url; try { url = new URL(u); } catch { return null; }
+  const h = url.hostname, segs = url.pathname.split("/").filter(Boolean).map(s => decodeURIComponent(s));
+  let tienda = null, slug = null;
+  if (/mercadolibre\.com\.co/.test(h)) {
+    tienda = "Mercado Libre";
+    const art = segs.find(s => /^MCO-\d+-/i.test(s));
+    slug = art ? art.replace(/^MCO-\d+-/i, "").replace(/-?_JM$/i, "") : segs.find(s => !/^(p|up)$/i.test(s) && !/^MCO/i.test(s));
+  } else if (/falabella\.com/.test(h)) {
+    tienda = "Falabella"; const i = segs.indexOf("product"); slug = i >= 0 ? segs[i + 2] : null;
+  } else if (/exito\.com/.test(h)) {
+    tienda = "Éxito"; slug = (segs[0] || "").replace(/-\d+$/, "").replace(/-mp$/, "");
+  } else if (/alkosto\.com|alkomprar\.com/.test(h)) {
+    tienda = /alkomprar/.test(h) ? "Alkomprar" : "Alkosto"; const i = segs.indexOf("p"); slug = i > 0 ? segs[i - 1] : segs[0];
+  }
+  if (!tienda || !slug) return null;
+  const words = slug.toLowerCase().replace(/[-_+]+/g, " ").replace(/\s+/g, " ").replace(/\b(\d+) (\d)\b/g, "$1.$2").trim();
+  if (!words) return null;
+  const nombre = words.charAt(0).toUpperCase() + words.slice(1);
+  const marca = BRANDS.find(b => (" " + words + " ").includes(" " + b + " ")) || "";
+  // referencia: primer token con letras y números (1000xm5, g435, c710n), unido al prefijo corto anterior (wh, wf, g)
+  const toks = words.split(" "); let referencia = "";
+  for (let i = 0; i < toks.length; i++) {
+    if (/[a-z]/.test(toks[i]) && /\d/.test(toks[i]) && toks[i].length >= 3) {
+      referencia = (i > 0 && /^[a-z]{1,3}$/.test(toks[i - 1]) && !["de","con","para","y","la","el"].includes(toks[i - 1]) ? toks[i - 1] + "-" : "") + toks[i];
+      referencia = referencia.toUpperCase(); break;
+    }
+  }
+  // sin modelo alfanumérico: la palabra que sigue a la marca + su número ("lightshift 2")
+  if (!referencia && marca) {
+    const bi = toks.indexOf(marca.split(" ").pop());
+    const nxt = toks[bi + 1];
+    if (nxt && /^[a-z]{3,}$/.test(nxt) && !["inalambricos","inalambrico","bluetooth","para","con","de"].includes(nxt)) {
+      referencia = nxt + (/^\d+(\.\d)?$/.test(toks[bi + 2] || "") ? " " + toks[bi + 2] : "");
+      referencia = referencia.charAt(0).toUpperCase() + referencia.slice(1);
+    }
+  }
+  // búsqueda: marca + modelo si lo hay; si no, las primeras palabras útiles
+  const filler = new Set(["de","con","para","y","la","el","los","las","color","negro","blanco","azul","rojo","gris","rosado","verde","original","nuevo","nueva","hombre","mujer","unisex"]);
+  const q = referencia ? `${marca} ${referencia}`.trim().toLowerCase()
+                       : toks.filter(t => !filler.has(t)).slice(0, 5).join(" ");
+  return { tienda, nombre, q, marca, referencia };
 }
 
 // ---------- especialidades
@@ -270,7 +466,7 @@ async function historial() {
     <div class="card" style="padding:6px 14px">${rs.length ? `<table><thead><tr><th>Cuándo</th><th>Producto</th><th>Estado</th><th>Por tienda</th><th class="n">Duración</th></tr></thead><tbody>
     ${rs.map(r => `<tr><td>${new Date(r.inicio).toLocaleString("es-CO")}</td><td>${esc(r.productos?.nombre)}</td>
       <td><span class="pill ${cls[r.estado]}">${esc(r.estado)}</span></td>
-      <td>${Object.entries(r.detalle || {}).map(([t, d]) => `<span class="pill ${d.error ? "bad" : ""}" title="${esc(d.error || "")}">${esc(t)}: ${d.error ? "error" : `${d.cumplen}/${d.encontrados}`}</span>`).join("")}</td>
+      <td>${Object.entries(r.detalle || {}).filter(([t]) => !t.startsWith("_")).map(([t, d]) => `<span class="pill ${d.error ? "bad" : ""}" title="${esc(d.error || "")}">${esc(t)}: ${d.error ? "error" : `${d.cumplen}/${d.encontrados}`}</span>`).join("")}</td>
       <td class="n">${r.fin ? Math.round((new Date(r.fin) - new Date(r.inicio)) / 1000) + " s" : "—"}</td></tr>`).join("")}</tbody></table>` : '<p class="empty">Todavía no hay búsquedas.</p>'}</div>`;
 }
 
