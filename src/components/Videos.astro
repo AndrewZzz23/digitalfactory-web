@@ -1,0 +1,250 @@
+---
+// Videos verticales de los servicios. Al dejar el mouse encima, el video se abre
+// hacia el lado (70 % del ancho) y los lados se llenan con el mismo video difuminado.
+import { servicios, videos } from "../data/negocio";
+
+const lista = videos.flatMap((v) => {
+  const servicio = servicios.find((s) => s.id === v.servicio);
+  return servicio ? [{ ...v, ...servicio }] : [];
+});
+---
+<section class="videos" id="servicios" aria-label="Servicios">
+  <div class="contenedor lista">
+    {lista.map((v) => (
+      <article class="pieza">
+        <div class="texto">
+          <h2>{v.titulo}</h2>
+          <p>{v.resumen}</p>
+          <ul>
+            {v.incluye.map((i) => <li>{i}</li>)}
+          </ul>
+        </div>
+        <div class="marco">
+          <canvas class="difuminado" width="36" height="64" aria-hidden="true"></canvas>
+          <video src={`/videos/${v.archivo}.mp4`} poster={`/videos/${v.archivo}.jpg`} width="720" height="1280" muted loop playsinline preload="none" aria-label={`Video: ${v.titulo}`}></video>
+          <div class="controles">
+            <button type="button" class="pausa" aria-label="Reproducir">
+              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor" /></svg>
+              <svg class="i-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" /></svg>
+            </button>
+            <button type="button" class="sonido" aria-label="Activar sonido">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 5 6 9H3v6h3l5 4z" />
+                <path class="ondas" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+                <path class="mudo" d="m16 9.5 5 5m0-5-5 5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)");
+  const piezas = [...document.querySelectorAll<HTMLElement>(".pieza")];
+
+  for (const pieza of piezas) {
+    const video = pieza.querySelector("video")!;
+    const lienzo = pieza.querySelector("canvas")!;
+    const pausa = pieza.querySelector<HTMLButtonElement>(".pausa")!;
+    const sonido = pieza.querySelector<HTMLButtonElement>(".sonido")!;
+    const ctx = lienzo.getContext("2d");
+    let pausadoPorUsuario = quieto.matches;
+    let cuadro = 0;
+
+    // El fondo se pinta en un lienzo diminuto: queda sincronizado y pesa mucho menos que un segundo video.
+    const pintar = () => {
+      if (video.readyState >= 2) ctx?.drawImage(video, 0, 0, lienzo.width, lienzo.height);
+    };
+    const ciclo = () => {
+      pintar();
+      cuadro = requestAnimationFrame(ciclo);
+    };
+    const portada = new Image();
+    portada.onload = () => video.readyState < 2 && ctx?.drawImage(portada, 0, 0, lienzo.width, lienzo.height);
+    portada.src = video.poster;
+
+    video.addEventListener("play", () => {
+      pieza.classList.add("andando");
+      pausa.setAttribute("aria-label", "Pausar");
+      cancelAnimationFrame(cuadro);
+      ciclo();
+    });
+    video.addEventListener("pause", () => {
+      pieza.classList.remove("andando");
+      pausa.setAttribute("aria-label", "Reproducir");
+      cancelAnimationFrame(cuadro);
+    });
+    const silenciar = (mudo: boolean) => {
+      video.muted = mudo;
+      pieza.classList.toggle("con-sonido", !mudo);
+      sonido.setAttribute("aria-label", mudo ? "Activar sonido" : "Silenciar");
+    };
+    pieza.addEventListener("silenciar", () => silenciar(true));
+
+    pausa.addEventListener("click", () => {
+      pausadoPorUsuario = !video.paused;
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    });
+    sonido.addEventListener("click", () => {
+      const activar = video.muted;
+      if (activar) {
+        piezas.forEach((p) => p !== pieza && p.dispatchEvent(new Event("silenciar")));
+        // Con sonido se ve desde el principio.
+        video.currentTime = 0;
+        pausadoPorUsuario = false;
+        video.play().catch(() => {});
+      }
+      silenciar(!activar);
+    });
+
+    // Solo se descarga y reproduce cuando está a la vista.
+    new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting && !pausadoPorUsuario) video.play().catch(() => {});
+        else if (!e.isIntersecting) video.pause();
+      },
+      { threshold: 0.25 },
+    ).observe(pieza);
+  }
+</script>
+
+<style>
+  .videos {
+    --alto: clamp(520px, 80svh, 740px);
+    padding-block: clamp(64px, 9vw, 120px);
+    scroll-margin-top: 40px;
+  }
+  .lista {
+    display: grid;
+    gap: clamp(72px, 9vw, 120px);
+  }
+  .pieza {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  /* Con varios servicios, el video alterna de lado. */
+  .pieza:nth-child(even) {
+    flex-direction: row-reverse;
+  }
+  /* El texto no cambia de ancho: así no se mueve cuando el video se abre. */
+  .texto {
+    flex: none;
+    width: 26%;
+  }
+  .marco {
+    position: relative;
+    flex: none;
+    width: 50%;
+    height: var(--alto);
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--tarjeta);
+    isolation: isolate;
+    --orilla: 9%;
+    transition: width 0.8s var(--suave);
+  }
+  .difuminado {
+    position: absolute;
+    inset: -12%;
+    width: 124%;
+    height: 124%;
+    filter: blur(60px);
+  }
+  video {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 100%;
+    width: auto;
+    aspect-ratio: 9 / 16;
+    translate: -50% 0;
+    display: block;
+    mask-image: linear-gradient(90deg, transparent, #000 var(--orilla), #000 calc(100% - var(--orilla)), transparent);
+  }
+  .controles {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    display: flex;
+    gap: 8px;
+  }
+  button {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(10 10 10 / 0.72);
+    color: var(--texto);
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  button:hover {
+    background: var(--fondo);
+  }
+  button svg {
+    width: 20px;
+    height: 20px;
+  }
+  .i-pausa,
+  .andando .i-play,
+  .ondas,
+  .con-sonido .mudo {
+    display: none;
+  }
+  .andando .i-pausa,
+  .con-sonido .ondas {
+    display: block;
+  }
+  h2 {
+    font-size: clamp(32px, 3.4vw, 46px);
+  }
+  p {
+    margin: 18px 0 0;
+    color: var(--texto-suave);
+  }
+  ul {
+    margin: 26px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 16px;
+  }
+  li {
+    padding-block: 12px;
+    border-top: 1px solid var(--borde);
+  }
+  /* Se abre solo si el mouse se queda un momento. */
+  @media (hover: hover) and (min-width: 861px) {
+    .marco:hover,
+    .marco:has(:focus-visible) {
+      width: 70%;
+      transition-delay: 0.25s;
+    }
+  }
+  @media (max-width: 860px) {
+    .pieza,
+    .pieza:nth-child(even) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 32px;
+      max-width: 420px;
+      width: 100%;
+      margin-inline: auto;
+    }
+    .texto,
+    .marco {
+      width: 100%;
+    }
+    .marco {
+      height: auto;
+      aspect-ratio: 9 / 16;
+      --orilla: 0%;
+    }
+  }
+</style>

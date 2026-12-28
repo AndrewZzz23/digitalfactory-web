@@ -65,6 +65,14 @@ export const servicios: Servicio[] = [
   },
 ];
 
+export type VideoServicio = {
+  servicio: string; // id del servicio
+  archivo: string; // nombre en public/videos/ (con su .mp4 y su .jpg de portada)
+};
+
+// Para sumar el video de otro servicio: deje el .mp4 y el .jpg en public/videos/ y agregue una línea.
+export const videos: VideoServicio[] = [{ servicio: "bots", archivo: "bots-whatsapp" }];
+
 export type Proyecto = {
   titulo: string;
   descripcion: string;

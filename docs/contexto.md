@@ -42,6 +42,8 @@ Se arma pieza por pieza desde referencias reales del mercado (`docs/referencias/
 
 **Proyectos con video (3-dic-2026):** cada proyecto tiene un video corto que **arranca solo, siempre, sin sonido** y en bucle (con imagen de portada mientras carga). Debe verse premium y de buena calidad. Si más adelante se agrega una explicación con voz, lo decide el dueño. El dueño graba los videos; no deben mostrar nombres ni datos de clientes sin su permiso. Cuidar el peso: comprimidos y cargados solo al llegar a la sección.
 
+**Videos de servicios (elegido el 28-dic-2026):** debajo de la portada, texto del servicio a un lado y video vertical al otro (`src/components/Videos.astro`). Al dejar el mouse encima, el video se abre hacia el lado hasta el 70 % del ancho y los lados se llenan con el mismo video difuminado. En celular va el texto y debajo el video. Descartado: video centrado que se abría a todo el ancho. Al dueño no le convencen el exceso de naranja ni las partículas de la portada; el rediseño propuesto (blanco y negro, sin partículas) lo rechazó. PENDIENTE en el video de bots: logo oficial de WhatsApp y fotos sin marcas visibles (Nike/Jordan, Fila, Ferrari).
+
 ## Pendiente de decidir (preguntar antes de inventar)
 - [ ] Dirección visual. Referencias en `docs/referencias/`:
   - `propuestas-3-estilos.html`: Fábrica, Corporativo, Cielo. Al dueño le parecieron "demasiado IA y simples".
