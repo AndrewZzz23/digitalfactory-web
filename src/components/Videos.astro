@@ -1,11 +1,16 @@
 ---
-// Videos verticales de los servicios. Al dejar el mouse encima, el video se abre
+// Videos verticales de los servicios y productos. Al dejar el mouse encima, el video se abre
 // hacia el lado (70 % del ancho) y los lados se llenan con el mismo video difuminado.
 import { servicios, videos } from "../data/negocio";
 
-const lista = videos.flatMap((v) => {
+const lista = videos.map((v) => {
   const servicio = servicios.find((s) => s.id === v.servicio);
-  return servicio ? [{ ...v, ...servicio }] : [];
+  return {
+    archivo: v.archivo,
+    titulo: v.titulo ?? servicio?.titulo ?? "",
+    resumen: v.resumen ?? servicio?.resumen ?? "",
+    incluye: v.incluye ?? servicio?.incluye ?? [],
+  };
 });
 ---
 <section class="videos" id="servicios" aria-label="Servicios">

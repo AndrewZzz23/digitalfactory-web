@@ -65,13 +65,29 @@ export const servicios: Servicio[] = [
   },
 ];
 
-export type VideoServicio = {
-  servicio: string; // id del servicio
+export type VideoWeb = {
   archivo: string; // nombre en public/videos/ (con su .mp4 y su .jpg de portada)
+  servicio?: string; // id del servicio: toma de ahí el título y los textos
+  titulo?: string; // para un producto propio, que no es un servicio de la lista
+  resumen?: string;
+  incluye?: string[];
 };
 
-// Para sumar el video de otro servicio: deje el .mp4 y el .jpg en public/videos/ y agregue una línea.
-export const videos: VideoServicio[] = [{ servicio: "bots", archivo: "bots-whatsapp" }];
+// Para sumar otro video: deje el .mp4 y el .jpg en public/videos/ y agregue una entrada.
+export const videos: VideoWeb[] = [
+  { archivo: "bots-whatsapp", servicio: "bots" },
+  {
+    archivo: "estadia",
+    titulo: "Estadia",
+    resumen: "Las reservas de fincas, cabañas y apartamentos en un solo lugar.",
+    incluye: ["Página web con fotos, precios y fechas", "Calendario con las reservas de Airbnb", "Ingresos y gastos del mes"],
+  },  {
+    archivo: "informes",
+    titulo: "Informes para Syscafé",
+    resumen: "Los datos de tu negocio, en informes claros en el celular. Aplicación independiente, sin vínculo con Syscafé.",
+    incluye: ["Ingresos, formas de pago y ventas", "Rotación de inventario y compra sugerida", "Cartera por cobrar y clientes en mora"],
+  },
+];
 
 export type Proyecto = {
   titulo: string;
